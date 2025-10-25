@@ -1,0 +1,720 @@
+import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:liquid_glass_ui_design/liquid_glass_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
+import 'package:saletrack/controllers/authProvider/authProvider.dart';
+import 'package:saletrack/controllers/navBarScreenController/navBarScreenController.dart';
+import 'package:saletrack/controllers/profileImagePickerController/profileImagePickerController.dart';
+import 'package:saletrack/utils/themeColor.dart';
+import 'package:saletrack/views/homeScreen/homeScreen.dart';
+import 'package:saletrack/views/navBarScreen/widgets/profileImgPicker.dart';
+import 'package:saletrack/views/productScreen/productScreen.dart';
+import 'package:saletrack/views/reportScreen/reportScreen.dart';
+import 'package:saletrack/views/salesScreen/salesScreen.dart';
+import 'package:saletrack/views/settingsScreen/settingsScreen.dart';
+
+class NavBarScreen extends StatelessWidget {
+  NavBarScreen({super.key});
+
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  final List<Widget> _screens = [
+     HomeScreen(),
+     SalesScreen(),
+     ProductsScreen(),
+     ReportScreen(),
+     SettingsScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return 
+      Consumer2<NavbarScreenController,AuthProvider>(
+        builder: (context, navbarProvider,authProvider, _) {
+          return Scaffold(
+            key: _scaffoldKey,
+            backgroundColor: Colors.transparent,
+            extendBodyBehindAppBar: true,
+            extendBody: true,
+            drawer: Drawer(
+              backgroundColor: Colors.transparent,
+              child: SafeArea(
+                child: GlassContainer(blurStrength: 10,
+                  margin: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(16),
+                  borderRadius: 24,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: AuthProvider().isLoading
+                                  ? const Center(child: CircularProgressIndicator(color: Colors.white))
+                                  : Column(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        const SizedBox(height: 40),
+                                        ProfileImagePicker(),
+                                        const SizedBox(height: 20),
+                                        Row(mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            LiquidGlassEffect(
+                                              margin: EdgeInsets.zero,
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 20, vertical: 12),
+                                              borderRadius: 20,
+                                              surfaceOpacity: 0.15,
+                                              child: Center(
+                                                child: Text(
+                                                  'Logged in as',
+                                                  style: TextStyle(
+                                                    fontFamily: 'SF Pro',
+                                                    color: Colors.white.withOpacity(0.9),
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Text(
+                                           'User',
+                                          style: const TextStyle(
+                                            fontFamily: 'SF Pro',
+                                            fontSize: 28,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                       
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
+                                                Icons.email_outlined,
+                                                color: Colors.white.withOpacity(0.8),
+                                                size: 20,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Flexible(
+                                                child: Text(
+                                                  'user@gmail.com',
+                                                  style: TextStyle(
+                                                    fontFamily: 'SF Pro',
+                                                    color: Colors.white.withOpacity(0.8),
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        const SizedBox(height: 12),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.phone_outlined,
+                                              color: Colors.white.withOpacity(0.8),
+                                              size: 20,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              '+966 000-000-0000',
+                                              style: TextStyle(
+                                                fontFamily: 'SF Pro',
+                                                color: Colors.white.withOpacity(0.8),
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 24),
+                                      ],
+                                    ),
+                            ),
+
+
+
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                Text(
+                                  navbarProvider.isDarkMode == false ? 'Light Mode' : 'Dark Mode',
+                                  style: TextStyle(
+                                  fontFamily: 'SF Pro',
+                                  fontSize: 16,
+                                  color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                GestureDetector(
+                                  onTap: () => navbarProvider.toggleDarkMode(),
+                                  child: LiquidGlassEffect(
+                                  borderRadius: 20,
+                                  blurStrength: 10,
+                                  surfaceOpacity: 0.1,
+                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                  child: Container(
+                                    width: 52,
+                                    height: 28,
+                                    decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    // color: navbarProvider.isDarkMode
+                                    //   ? Colors.blue.withOpacity(0.3)
+                                    //   : Colors.white.withOpacity(0.1),
+                                    ),
+                                    child: Stack(
+                                    children: [
+                                      AnimatedAlign(
+                                      duration: const Duration(milliseconds: 200),
+                                      alignment: navbarProvider.isDarkMode
+                                        ? Alignment.centerRight
+                                        : Alignment.centerLeft,
+                                      child: Container(
+                                        width: 24,
+                                        height: 24,
+                                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                                        decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        // color: Colors.white.withOpacity(0.9),
+                                        boxShadow: [
+                                          if (!navbarProvider.isDarkMode)
+                                          BoxShadow(
+                                            color: Colors.yellow.withOpacity(0.3),
+                                            blurRadius: 8,
+                                            spreadRadius: 2,
+                                          )
+                                        ],
+                                        ),
+                                        // show sun icon for light mode, moon icon for dark mode
+                                        child: GlassContainer(padding: EdgeInsets.all(0),margin: EdgeInsets.all(0),
+                                          child: Center(
+                                          child: Icon(
+                                            navbarProvider.isDarkMode ? Icons.dark_mode : Icons.wb_sunny,
+                                            size: 18,
+                                            color: navbarProvider.isDarkMode ? Colors.yellow[600] : Colors.orange[700],
+                                          ),
+                                          ),
+                                        ),
+                                      ),
+                                      ),
+                                    ],
+                                    ),
+                                  ),
+                                  ),
+                                ),],
+                            ),
+
+                            Divider(
+                              height: 32,
+                              thickness: 1,
+                              color: Colors.white.withOpacity(0.2),
+                            ),
+                            Column(
+                              children: [
+                                Text(
+                                  'Company Name',
+                                  style: const TextStyle(
+                                    fontFamily: 'SF Pro',
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Company Address',
+                                  style: TextStyle(
+                                    fontFamily: 'SF Pro',
+                                    fontSize: 16,
+                                    color: Colors.white.withOpacity(0.8),
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.phone, color: Colors.white.withOpacity(0.9), size: 20),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      '+1 000-000-0000',
+                                      style: TextStyle(
+                                        fontFamily: 'SF Pro',
+                                        fontSize: 16,
+                                        color: Colors.white.withOpacity(0.9),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  "GST No: ${'00XXXXXX000XXXX'}",
+                                  style: TextStyle(
+                                    fontFamily: 'SF Pro',
+                                    fontSize: 16,
+                                    color: Colors.white.withOpacity(0.8),
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.email, color: Colors.white.withOpacity(0.9), size: 20),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        'contact@example.com',
+                                        style: TextStyle(
+                                          fontFamily: 'SF Pro',
+                                          fontSize: 16,
+                                          color: Colors.white.withOpacity(0.9),
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        children: [
+                          Divider(color: Colors.white.withOpacity(0.2)),
+                          ListTile(
+                            leading: Icon(Icons.logout, color: Colors.red[300]),
+                            title: const Text(
+                              'Logout',
+                              style: TextStyle(
+                                fontFamily: 'SF Pro',
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              authProvider.logout();
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            body: Stack(
+              children: [
+                // Radial gradient background
+                Consumer<NavbarScreenController>(
+                  builder: (context, navBarProvider, _) {
+                    return Container(
+                      decoration:  BoxDecoration(
+                        gradient: navBarProvider.isDarkMode==false
+                            ? ThemeColors.blueRadialGradient
+                            : const RadialGradient(
+                                center: Alignment(0.0, -0.5),
+                                radius: 1.5,
+                                colors: [Colors.black,
+                                  Colors.black,
+                                  Colors.black,     
+                                  Colors.black
+                                  // Color(0xFF1E3A8A),
+                                  // Color.fromARGB(255, 23, 50, 123),
+                                  // Color.fromARGB(255, 24, 44, 99),
+                                  // Color(0xFF0F172A),
+                                ],
+                                stops: [0.0, 0.5, 0.7, 1.0],
+                              ),    
+                      ),
+                    );
+                  }
+                ),
+                // Overlay gradient
+                Positioned.fill(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withOpacity(0.05),
+                          Colors.transparent,
+                          Colors.black.withOpacity(0.1),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                // Main content
+                SafeArea(
+                  child: Column(
+                    children: [
+                      // AppBar with liquid glass effect
+                      LiquidGlassEffect(
+                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.all(12),surfaceOpacity: 0,blurStrength: 0,reflectionIntensity: 0.15,
+                        borderRadius: 16,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    _scaffoldKey.currentState?.openDrawer();
+                                  },
+                                  child: ProfileAvatar(),
+                                ),
+                               SizedBox(width: 10),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      authProvider.isLoading
+                                          ? "Loading..."
+                                          :  "User",
+                                      style: const TextStyle(
+                                        fontFamily: 'SF Pro',
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    Text(
+                                      authProvider.isLoading
+                                          ? ""
+                                          : "+966 000-000-0000",
+                                      style: TextStyle(
+                                        fontFamily: 'SF Pro',
+                                        fontSize: 14,
+                                        color: Colors.white.withOpacity(0.7),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            // Image.asset(
+                            //   "assets/textlogo.png",
+                            //   color: Colors.white,
+                            //   scale: 8,
+                            // ),
+                          ],
+                        ),
+                      ),
+                      // Screen content
+                      Expanded(
+                        child: _screens[navbarProvider.selectedIndex],
+                      ),
+                      // Bottom navigation bar
+                      LiquidGlassEffect(
+                        borderRadius:20,
+                        blurStrength: 0,
+                        surfaceOpacity: 0.0,
+                        reflectionIntensity: 0.15,
+                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            _buildNavItem(
+                              context,
+                              icon: LucideIcons.house,
+                              label: 'Home',
+                              index: 0,
+                              isSelected: navbarProvider.selectedIndex == 0,
+                              onTap: () => navbarProvider.setIndex(0),
+                            ),
+                            _buildNavItem(
+                              context,
+                              icon: LucideIcons.shoppingCart,
+                              label: 'Sales',
+                              index: 1,
+                              isSelected: navbarProvider.selectedIndex == 1,
+                              onTap: () => navbarProvider.setIndex(1),
+                            ),
+                            _buildNavItem(
+                              context,
+                              icon: LucideIcons.box,
+                              label: 'Products',
+                              index: 2,
+                              isSelected: navbarProvider.selectedIndex == 2,
+                              onTap: () => navbarProvider.setIndex(2),
+                            ),
+                            _buildNavItem(
+                              context,
+                              icon: LucideIcons.chartNoAxesCombined,
+                              label: 'Reports',
+                              index: 3,
+                              isSelected: navbarProvider.selectedIndex == 3,
+                              onTap: () => navbarProvider.setIndex(3),
+                            ),
+                            _buildNavItem(
+                              context,
+                              icon: LucideIcons.settings,
+                              label: 'Settings',
+                              index: 4,
+                              isSelected: navbarProvider.selectedIndex == 4,
+                              onTap: () => navbarProvider.setIndex(4),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    
+  }
+
+  Widget _buildNavItem(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required int index,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    final Widget content = Column(mainAxisAlignment: MainAxisAlignment.center,crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          size: isSelected ? 28 : 24,
+          color: isSelected ? Colors.white : Colors.white.withOpacity(0.5),
+        ),
+        // const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'SF Pro',
+            fontSize: isSelected ? 12 : 11,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+            color: isSelected ? Colors.white : Colors.white.withOpacity(0.5),
+            letterSpacing: 0.2,
+          ),
+        ),
+      ],
+    );
+
+    return GestureDetector(
+      onTap: onTap,
+      child: isSelected
+          ? LiquidGlassEffect(
+              margin: EdgeInsets.zero,
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              borderRadius: 15,
+              child: content,
+            )
+          : Padding(
+              padding: const EdgeInsets.all(8),
+              child: content,
+            ),
+    );
+  }
+}
+
+class GlassContainer extends StatelessWidget {
+  final Widget? child;
+  final double borderRadius;
+  final double blurStrength;
+  final double surfaceOpacity;
+  final double reflectionIntensity;
+  final EdgeInsets margin;
+  final EdgeInsets padding;
+
+  const GlassContainer({
+    super.key,
+    this.child,
+    this.borderRadius = 32,
+    this.blurStrength = 0,
+    this.surfaceOpacity = 0.0,
+    this.reflectionIntensity = 0.15,
+    this.margin = const EdgeInsets.symmetric(horizontal: 0),
+    this.padding = const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LiquidGlassEffect(
+      borderRadius: borderRadius,
+      blurStrength: blurStrength,
+      surfaceOpacity: surfaceOpacity,
+      reflectionIntensity: reflectionIntensity,
+      margin: margin,
+      padding: padding,
+     
+      child: child ?? _defaultContent(context),
+    );
+  }
+
+  Widget _defaultContent(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Now Playing',
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.95),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.more_horiz,
+              color: Colors.white.withOpacity(0.7),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
+                ),
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.music_note,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'All Of Me',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.95),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Nao',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.7),
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.black.withOpacity(0.08),
+              ),
+              child: const Icon(
+                Icons.play_arrow,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        // simple progress bar
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            height: 6,
+            color: Colors.white.withOpacity(0.08),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: 0.45,
+              child: Container(color: Colors.white.withOpacity(0.9)),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+class ProfileAvatar extends StatelessWidget {
+  final double size;
+  final bool showBorder;
+  final VoidCallback? onTap;
+
+  const ProfileAvatar({
+    super.key,
+    this.size = 44,
+    this.showBorder = true,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ProfileImageProvider>(
+      builder: (context, profileProvider, child) {
+        if (profileProvider.isLoading) {
+          return GlassContainer(margin: EdgeInsets.zero,
+            padding: EdgeInsets.zero, 
+            borderRadius: 30,
+            child: Icon(Icons.person, size: size / 2, color: Colors.black54),
+          );
+        }
+
+        return GestureDetector(
+          onTap: onTap,
+          child: GlassContainer(margin: EdgeInsets.zero,
+            padding: EdgeInsets.zero,
+            borderRadius: 30,
+            child: CircleAvatar(
+              radius: size / 2,
+              backgroundColor: profileProvider.hasImage
+                  ? Colors.transparent
+                  : Colors.white.withOpacity(0),
+              backgroundImage: profileProvider.hasImage
+                  ? MemoryImage(profileProvider.profileImageBytes!)
+                  : null,
+              child: !profileProvider.hasImage
+                  ? Icon(
+                      FontAwesomeIcons.user,
+                      size: size / 2,
+                      color: Colors.white.withOpacity(0.6),
+                    )
+                  : null,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
