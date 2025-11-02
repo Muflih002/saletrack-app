@@ -1,19 +1,17 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:saletrack/controllers/languageProvider/laguageProvider.dart';
 import 'package:saletrack/controllers/navBarScreenController/navBarScreenController.dart';
+import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/utils/themeColor.dart';
+import 'package:saletrack/views/categoryScreen.dart/addCategoryScreen.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Dummy Category Model
-class Category {
-  final String id;
-  final String name;
-  final String addedById;
 
-  Category({required this.id, required this.name, required this.addedById});
-}
 
 // Dummy Product Model
 class Product {
@@ -39,6 +37,7 @@ class Product {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
+
   final DateTime? createdAt;
 
   Product({
@@ -67,8 +66,38 @@ class Product {
     this.createdAt,
   });
 
-  // Convert Product to Map
-  Map<String, dynamic> toMap() {
+  // Factory constructor to create Product from Firestore document
+  factory Product.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    return Product(
+      id: data['productId'] ?? doc.id,
+      name: data['name'] ?? '',
+      nameInArabic: data['nameInArabic'] ?? '',
+      quantity: data['quantity'] ?? 0,
+      purchaseRate: (data['purchaseRate'] ?? 0.0).toDouble(),
+      purchaseTaxRate: (data['purchaseTaxRate'] ?? 0.0).toDouble(),
+      productUnit: data['productUnit'] ?? '',
+      itemCode: data['itemCode'] ?? '',
+      productCategoryId: data['productCategoryId'],
+      productCategoryName: data['productCategoryName'],
+      barcode: data['barcode'] ?? '',
+      description: data['description'] ?? '',
+      minimumSaleRate: (data['minimumSaleRate'] ?? 0.0).toDouble(),
+      maximumSaleRate: (data['maximumSaleRate'] ?? 0.0).toDouble(),
+      saleTaxRate: (data['saleTaxRate'] ?? 0.0).toDouble(),
+      saleRate: (data['saleRate'] ?? 0.0).toDouble(),
+      minimumStock: data['minimumStock'] ?? 0,
+      maximumStock: data['maximumStock'] ?? 0,
+      totalAmount: (data['totalAmount'] ?? 0.0).toDouble(),
+      addedById: (data['addedById']),
+      addedByName: (data['addedByName']),
+      addedByPhone: (data['addedByPhone']),
+      createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
+    );
+  }
+
+  // Convert Product to Map for Firestore
+  Map<String, dynamic> toFirestore() {
     return {
       'productId': id,
       'name': name,
@@ -92,39 +121,8 @@ class Product {
       'addedById': addedById,
       'addedByName': addedByName,
       'addedByPhone': addedByPhone,
-      'createdAt': createdAt?.toIso8601String(),
+      'createdAt': FieldValue.serverTimestamp(),
     };
-  }
-
-  // Create Product from Map
-  factory Product.fromMap(Map<String, dynamic> data) {
-    return Product(
-      id: data['productId'] ?? '',
-      name: data['name'] ?? '',
-      nameInArabic: data['nameInArabic'] ?? '',
-      quantity: data['quantity'] ?? 0,
-      purchaseRate: (data['purchaseRate'] ?? 0.0).toDouble(),
-      purchaseTaxRate: (data['purchaseTaxRate'] ?? 0.0).toDouble(),
-      productUnit: data['productUnit'] ?? '',
-      itemCode: data['itemCode'] ?? '',
-      productCategoryId: data['productCategoryId'],
-      productCategoryName: data['productCategoryName'],
-      barcode: data['barcode'] ?? '',
-      description: data['description'] ?? '',
-      minimumSaleRate: (data['minimumSaleRate'] ?? 0.0).toDouble(),
-      maximumSaleRate: (data['maximumSaleRate'] ?? 0.0).toDouble(),
-      saleTaxRate: (data['saleTaxRate'] ?? 0.0).toDouble(),
-      saleRate: (data['saleRate'] ?? 0.0).toDouble(),
-      minimumStock: data['minimumStock'] ?? 0,
-      maximumStock: data['maximumStock'] ?? 0,
-      totalAmount: (data['totalAmount'] ?? 0.0).toDouble(),
-      addedById: data['addedById'] ?? '',
-      addedByName: data['addedByName'] ?? '',
-      addedByPhone: data['addedByPhone'] ?? '',
-      createdAt: data['createdAt'] != null
-          ? DateTime.parse(data['createdAt'])
-          : null,
-    );
   }
 
   // Create a copy of Product with updated values
@@ -181,111 +179,90 @@ class Product {
   }
 }
 
+
 // Enhanced ProductProvider
 class ProductProvider with ChangeNotifier {
-  List<Product> _products = [];
-  List<Category> _categories = [];
-  bool _isLoading = false;
-  String? _error;
+  final CollectionReference _productsRef =
+      FirebaseFirestore.instance.collection('PRODUCTS');
   String? userId;
   String? userPhone;
   String? userName;
-
-  // Dummy data
   ProductProvider() {
+    // Initialize and fetch products on creation
     loadUserCredentials();
-    _initializeDummyData();
+    fetchProducts();
   }
-
   Future<void> loadUserCredentials() async {
     final prefs = await SharedPreferences.getInstance();
-    userId = prefs.getString('userId') ?? 'admin123';
-    userPhone = prefs.getString('userPhone') ?? '1234567890';
-    userName = prefs.getString('userName') ?? 'Admin';
+    userId = prefs.getString('userId');
+    userPhone = prefs.getString('userPhone');
+    userName = prefs.getString('userName');
+
     print('User loaded - ID: $userId, Phone: $userPhone');
     notifyListeners();
+
+    // Credentials load ആയതിനു ശേഷം products fetch ചെയ്യുക
+    fetchProducts();
   }
 
-  void _initializeDummyData() {
-    _categories = [
-      Category(
-        id: 'cat1',
-        name: 'Electronics',
-        addedById: userId ?? 'admin123',
-      ),
-      Category(id: 'cat2', name: 'Clothing', addedById: userId ?? 'admin123'),
-      Category(id: 'cat3', name: 'Groceries', addedById: userId ?? 'admin123'),
-    ];
-
-    _products = [
-      Product(
-        id: '1',
-        name: 'Laptop',
-        nameInArabic: 'لاب توب',
-        quantity: 10,
-        purchaseRate: 1000.0,
-        purchaseTaxRate: 150.0,
-        productUnit: 'pcs',
-        itemCode: 'LAP001',
-        productCategoryId: 'cat1',
-        productCategoryName: 'Electronics',
-        barcode: '123456789012',
-        description: 'High-performance laptop',
-        minimumSaleRate: 1100.0,
-        maximumSaleRate: 1300.0,
-        saleTaxRate: 172.5,
-        saleRate: 1150.0,
-        minimumStock: 5,
-        maximumStock: 20,
-        totalAmount: 1322.5,
-        addedById: userId ?? 'admin123',
-        addedByName: userName ?? 'Admin',
-        addedByPhone: userPhone ?? '1234567890',
-        createdAt: DateTime.now().subtract(Duration(days: 10)),
-      ),
-      Product(
-        id: '2',
-        name: 'T-Shirt',
-        nameInArabic: 'تي شيرت',
-        quantity: 50,
-        purchaseRate: 20.0,
-        purchaseTaxRate: 3.0,
-        productUnit: 'pcs',
-        itemCode: 'TSH001',
-        productCategoryId: 'cat2',
-        productCategoryName: 'Clothing',
-        barcode: '987654321098',
-        description: 'Cotton T-Shirt',
-        minimumSaleRate: 25.0,
-        maximumSaleRate: 35.0,
-        saleTaxRate: 4.5,
-        saleRate: 30.0,
-        minimumStock: 10,
-        maximumStock: 100,
-        totalAmount: 34.5,
-        addedById: userId ?? 'admin123',
-        addedByName: userName ?? 'Admin',
-        addedByPhone: userPhone ?? '1234567890',
-        createdAt: DateTime.now().subtract(Duration(days: 5)),
-      ),
-    ];
-    notifyListeners();
-  }
+  List<Product> _products = [];
+  bool _isLoading = false;
+  String? _error;
 
   // Getters
   List<Product> get products => _products;
   bool get isLoading => _isLoading;
   String? get error => _error;
-  List<Category> get categories => _categories;
+  Stream<QuerySnapshot> get productsStream {
+    // if (userId == null && userPhone == null) {
+    //   print('Warning: User credentials ഇല്ല!');
+    //   return Stream.empty(); // ഒന്നും കാണിക്കില്ല
+    // }
+
+    // userId ഉണ്ടെങ്കിൽ അത് use ചെയ്യുക, ഇല്ലെങ്കിൽ userPhone use ചെയ്യുക
+    if (userId != null) {
+      return _productsRef
+          .where('addedById', isEqualTo: userId)
+          .orderBy('createdAt', descending: true)
+          .snapshots();
+    } else {
+      return _productsRef
+          .where('addedByPhone', isEqualTo: userPhone)
+          .orderBy('createdAt', descending: true)
+          .snapshots();
+    }
+  }
 
   // Initialize and fetch products
   Future<void> fetchProducts() async {
     try {
       _setLoading(true);
       _clearError();
-      // Simulate network delay
-      await Future.delayed(Duration(milliseconds: 500));
-      // Products are already initialized in _initializeDummyData
+
+      // Check if user credentials exist
+      if (userId == null && userPhone == null) {
+        await loadUserCredentials();
+
+        if (userId == null && userPhone == null) {
+          _setError('User credentials could not be found');
+          return;
+        }
+      }
+
+      Query query = _productsRef;
+
+      // Filter using userId or userPhone
+      if (userId != null) {
+        query = query.where('addedById', isEqualTo: userId);
+      } else if (userPhone != null) {
+        query = query.where('addedByPhone', isEqualTo: userPhone);
+      }
+
+      final querySnapshot =
+          await query.orderBy('createdAt', descending: true).get();
+      _products =
+          querySnapshot.docs.map((doc) => Product.fromFirestore(doc)).toList();
+
       print('${_products.length} products loaded for current user');
       notifyListeners();
     } catch (e) {
@@ -298,25 +275,59 @@ class ProductProvider with ChangeNotifier {
 
   // Add product method
   Future<void> addProduct(Map<String, dynamic> productData) async {
-    try {
-      _setLoading(true);
-      _clearError();
-      String docId = DateTime.now().millisecondsSinceEpoch.toString();
-      Product newProduct = Product.fromMap({
-        ...productData,
-        'productId': docId,
-        'createdAt': DateTime.now().toIso8601String(),
-      });
-      _products.insert(0, newProduct); // Insert at beginning for latest first
-      print('Product added: ${newProduct.name}');
-      notifyListeners();
-    } catch (e) {
-      _setError('Failed to add product: $e');
-      print('Error adding product: $e');
-      rethrow;
-    } finally {
-      _setLoading(false);
-    }
+    // try{
+    // Create a document reference with the timestamp as ID
+    String docId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    // Add product with specific error handling
+    await _productsRef.doc(docId).set({
+      ...productData,
+      'productId': docId,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+
+    // Add to local list immediately for better UX
+    _products.insert(
+        0,
+        Product(
+          id: docId,
+          name: productData['name'],
+          nameInArabic: productData['nameInArabic'],
+          quantity: productData['quantity'],
+          purchaseRate: productData['purchaseRate'],
+          purchaseTaxRate: productData['purchaseTaxRate'],
+          productUnit: productData['productUnit'],
+          itemCode: productData['itemCode'],
+          productCategoryId: productData['productCategoryId'],
+          productCategoryName: productData['productCategoryName'],
+          barcode: productData['barcode'],
+          description: productData['description'],
+          minimumSaleRate: productData['minimumSaleRate'],
+          maximumSaleRate: productData['maximumSaleRate'],
+          saleTaxRate: productData['saleTaxRate'],
+          saleRate: productData['saleRate'],
+          minimumStock: productData['minimumStock'],
+          maximumStock: productData['maximumStock'],
+          totalAmount: productData['totalAmount'],
+          addedById: productData['addedById'],
+          addedByName: productData['addedByName'],
+          addedByPhone: productData['addedByPhone'],
+          createdAt: DateTime.now(),
+        ));
+    // Insert at beginning for latest first
+    notifyListeners();
+    // } catch (e) {
+    //   print('Error adding product to Firestore: $e');
+    //   if (e.toString().contains('permission-denied')) {
+    //     throw 'Permission denied. Please check Firestore rules or contact support.';
+    //   } else if (e.toString().contains('not-found')) {
+    //     throw 'Database connection error. Please check your connection.';
+    //   } else {
+    //     throw 'Failed to add product: ${e.toString()}';
+    //   }
+    // } finally {
+    //   _setLoading(false);
+    // }
   }
 
   // Update product method
@@ -324,14 +335,43 @@ class ProductProvider with ChangeNotifier {
     try {
       _setLoading(true);
       _clearError();
+
       print('Updating product: ${product.name}');
+
+      // Create update data without server timestamp for updates
+      final updateData = {
+        'name': product.name,
+        'quantity': product.quantity,
+        'purchaseRate': product.purchaseRate,
+        'purchaseTaxRate': product.purchaseTaxRate,
+        'productUnit': product.productUnit,
+        'itemCode': product.itemCode,
+        'productCategoryId': product.productCategoryId,
+        'productCategoryName': product.productCategoryName,
+        'barcode': product.barcode,
+        'description': product.description,
+        'minimumSaleRate': product.minimumSaleRate,
+        'maximumSaleRate': product.maximumSaleRate,
+        'saleTaxRate': product.saleTaxRate,
+        'saleRate': product.saleRate,
+        'minimumStock': product.minimumStock,
+        'maximumStock': product.maximumStock,
+        'totalAmount': product.totalAmount,
+        'addedById': product.addedById,
+        'addedByName': product.addedByName,
+        'addedByPhone': product.addedByPhone,
+        'updated_at': FieldValue.serverTimestamp(),
+      };
+
+      await _productsRef.doc(product.id).update(updateData);
+
+      print('Product updated successfully');
+
+      // Update local list
       final index = _products.indexWhere((p) => p.id == product.id);
       if (index != -1) {
         _products[index] = product;
-        print('Product updated successfully');
         notifyListeners();
-      } else {
-        throw 'Product not found';
       }
     } catch (e) {
       print('Error updating product: $e');
@@ -347,9 +387,15 @@ class ProductProvider with ChangeNotifier {
     try {
       _setLoading(true);
       _clearError();
+
       print('Deleting product with ID: $productId');
+
+      await _productsRef.doc(productId).delete();
+
+      print('Product deleted from Firestore successfully');
+
+      // Remove from local list
       _products.removeWhere((product) => product.id == productId);
-      print('Product deleted successfully');
       notifyListeners();
     } catch (e) {
       print('Error deleting product: $e');
@@ -373,9 +419,8 @@ class ProductProvider with ChangeNotifier {
   List<Product> searchProducts(String query) {
     if (query.isEmpty) return _products;
     return _products
-        .where(
-          (product) => product.name.toLowerCase().contains(query.toLowerCase()),
-        )
+        .where((product) =>
+            product.name.toLowerCase().contains(query.toLowerCase()))
         .toList();
   }
 
@@ -384,35 +429,35 @@ class ProductProvider with ChangeNotifier {
     try {
       _setLoading(true);
       _clearError();
+
       print('Updating stock for product ID: $productId');
-      final index = _products.indexWhere((p) => p.id == productId);
-      if (index == -1) {
+
+      // Get current product from Firestore
+      final docSnapshot = await _productsRef.doc(productId).get();
+      if (!docSnapshot.exists) {
         throw 'Product not found';
       }
-      final newQuantity = _products[index].quantity + additionalQuantity;
-      _products[index] = _products[index].copyWith(quantity: newQuantity);
+
+      final currentQuantity = docSnapshot.get('quantity') ?? 0;
+      final newQuantity = currentQuantity + additionalQuantity;
+
+      // Update in Firestore
+      await _productsRef.doc(productId).update({
+        'quantity': newQuantity,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      // Update local list
+      final index = _products.indexWhere((p) => p.id == productId);
+      if (index != -1) {
+        _products[index] = _products[index].copyWith(quantity: newQuantity);
+        notifyListeners();
+      }
+
       print('Stock updated successfully. New quantity: $newQuantity');
-      notifyListeners();
     } catch (e) {
       print('Error updating stock: $e');
       _setError('Failed to update stock: $e');
-      rethrow;
-    } finally {
-      _setLoading(false);
-    }
-  }
-
-  // Add category method
-  Future<void> addCategory(String name, String addedById) async {
-    try {
-      _setLoading(true);
-      _clearError();
-      String catId = DateTime.now().millisecondsSinceEpoch.toString();
-      _categories.add(Category(id: catId, name: name, addedById: addedById));
-      print('Category added: $name');
-      notifyListeners();
-    } catch (e) {
-      _setError('Failed to add category: $e');
       rethrow;
     } finally {
       _setLoading(false);
@@ -433,7 +478,14 @@ class ProductProvider with ChangeNotifier {
   void _clearError() {
     _error = null;
   }
+
+  // Convert QuerySnapshot to List<Product>
+  void _updateProductsFromSnapshot(QuerySnapshot snapshot) {
+    _products = snapshot.docs.map((doc) => Product.fromFirestore(doc)).toList();
+    notifyListeners();
+  }
 }
+// Assume this is your ProductProvider
 
 // EditProductScreen
 class EditProductScreen extends StatefulWidget {
@@ -656,357 +708,497 @@ class _EditProductScreenState extends State<EditProductScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);  
     final provider = Provider.of<ProductProvider>(context);
+    final categoryProvider=Provider.of<CategoryProvider>(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Edit Product',
-          style: GoogleFonts.poppins(
-            color: Colors.green[900],
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        backgroundColor: Colors.white,
-        centerTitle: true,
-      ),
-      backgroundColor: Colors.grey[50],
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
+      // appBar: AppBar(
+      //   title: Text(
+      //     'Edit Product',
+      //     style: GoogleFonts.poppins(
+      //       color: Colors.white,
+      //       fontWeight: FontWeight.w500,
+      //     ),
+      //   ),
+      //   // backgroundColor: Colors.transparent,
+        
+      //   centerTitle: true,
+      // ),
+      extendBody: true,
+    
+      backgroundColor: Colors.transparent,
+      body: Container(decoration: BoxDecoration(gradient: ThemeColors.blueRadialGradient),
+        child: SafeArea(
           child: Column(
-            children: [
-              _buildTextField(
-                controller: _nameController,
-                label: 'Product Name In English',
-                validator: (v) =>
-                    v?.isEmpty ?? true ? 'Enter product name' : null,
-              ),
-              const SizedBox(height: 12),
-              _buildTextField(
-                controller: _nameInArabicController,
-                label: 'Product Name In Arabic',
-                validator: (v) =>
-                    v?.isEmpty ?? true ? 'Enter product name' : null,
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      dropdownColor: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      padding: EdgeInsets.only(left: 16),
-                      value: selectedCategoryId,
-                      items: provider.categories
-                          .where((cat) => cat.addedById == provider.userId)
-                          .map(
-                            (d) => DropdownMenuItem<String>(
-                              value: d.id,
-                              child: Text(d.name, style: GoogleFonts.poppins()),
+            children: [GlassContainer(padding: EdgeInsets.all(16),margin: EdgeInsets.all(12),child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(child: Icon(Icons.arrow_back, color: Colors.white)),
+                ),
+                Text(
+                  'Edit Product',
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 20,
+                  ),
+                ),
+                SizedBox(width: 24), // Placeholder for alignment
+              ],
+            ),),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        _buildTextField(
+                          controller: _nameController,
+                          label: 'Product Name In English',
+                          validator: (v) =>
+                              v?.isEmpty ?? true ? 'Enter product name' : null,
+                        ),
+                        const SizedBox(height: 12),
+                        _buildTextField(
+                          controller: _nameInArabicController,
+                          label: 'Product Name In Arabic',
+                          validator: (v) =>
+                              v?.isEmpty ?? true ? 'Enter product name' : null,
+                        ),
+                        const SizedBox(height: 0),  Align(alignment: Alignment.centerLeft, child: Text('   Category', style: TextStyle(color: themeProvider.themeTextColor),)),
+                        Row(crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child:
+                              GlassContainer(
+                                padding: EdgeInsets.all(0),
+                                borderRadius: 12,
+                                child: FormField<String>(
+                                  initialValue: selectedCategoryId,
+                                  validator: (v) => v == null ? 'Select a category' : null,
+                                  builder: (field) {
+                                    final available = categoryProvider.categories
+                                        .where((cat) => cat.addedById == provider.userId)
+                                        .toList();
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Theme(
+                                          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                                          child: ExpansionTile(iconColor: themeProvider.themeTextColor,
+                                            tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                                            childrenPadding: const EdgeInsets.symmetric(horizontal: 8),
+                                            title: Text(
+                                              selectedCategoryName ?? 'Select Category',
+                                              style: GoogleFonts.poppins(
+                                                color: themeProvider.themeTextColor,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            trailing:  Icon(Icons.keyboard_arrow_down ,color: themeProvider.themeTextColor),
+                                            children: available.isEmpty
+                                                ? [
+                                                    Padding(
+                                                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                      child: Text(
+                                                        'No categories found',
+                                                        style: GoogleFonts.poppins(color: Colors.white),
+                                                      ),
+                                                    )
+                                                  ]
+                                                : available.map((cat) {
+                                                    return ListTile(
+                                                      dense: true,
+                                                      title: Text(cat.name, style: GoogleFonts.poppins(color: themeProvider.themeTextColor)),
+                                                      onTap: () {
+                                                        // update form field and local selection
+                                                        field.didChange(cat.id);
+                                                        _updateSelectedCategory(cat.id, categoryProvider.categories);
+                                                        // close the tile by unfocusing (ExpansionTile will collapse on rebuild)
+                                                        FocusScope.of(context).unfocus();
+                                                      },
+                                                    );
+                                                  }).toList(),
+                                          ),
+                                        ),
+                                        if (field.hasError)
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 12.0, top: 6.0),
+                                            child: Text(
+                                              field.errorText ?? '',
+                                              style: GoogleFonts.poppins(color: Colors.red, fontSize: 12),
+                                            ),
+                                          ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),),
+                            const SizedBox(width: 12),
+                            _buildAddCategoryButton(),
+                          ],
+                        ),
+                        const SizedBox(height: 0),Align(alignment: Alignment.centerLeft, child: Text('   Unit', style: TextStyle(color: themeProvider.themeTextColor),)),
+                        GlassContainer(
+                          padding: EdgeInsets.all(0),
+                          borderRadius: 12,
+                          child: FormField<String>(
+                          initialValue: selectedUnit,
+                          validator: (v) =>
+                            v == null ? 'Select a product unit' : null,
+                          builder: (field) {
+                            final units = [
+                            'pcs',
+                            'piece',
+                            'unit',
+                            'kg',
+                            'g',
+                            'mg',
+                            'ton',
+                            'tonne',
+                            'lb',
+                            'oz',
+                            'ltr',
+                            'l',
+                            'ml',
+                            'cl',
+                            'm3',
+                            'cm3',
+                            'm',
+                            'cm',
+                            'mm',
+                            'inch',
+                            'ft',
+                            'yard',
+                            'dozen',
+                            'pair',
+                            'set',
+                            'box',
+                            'carton',
+                            'case',
+                            'pack',
+                            'packet',
+                            'sachet',
+                            'bag',
+                            'bottle',
+                            'can',
+                            'jar',
+                            'tube',
+                            'roll',
+                            'sheet',
+                            'tray',
+                            'pallet',
+                            'reel',
+                            'spool',
+                            'bundle',
+                            'stick',
+                            'bar',
+                            'tablet',
+                            'capsule',
+                            'ampoule',
+                            'vial',
+                            'strip',
+                            'cup',
+                            'serving',
+                            ];
+                            return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Theme(
+                              data: Theme.of(context)
+                                .copyWith(dividerColor: Colors.transparent),
+                              child: ExpansionTile(
+                                iconColor: themeProvider.themeTextColor,
+                                tilePadding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 0),
+                                childrenPadding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                                title: Text(
+                                selectedUnit ?? 'Select Product Unit',
+                                style: GoogleFonts.poppins(
+                                  color: themeProvider.themeTextColor,
+                                  fontSize: 14,
+                                ),
+                                ),
+                                trailing:  Icon(Icons.keyboard_arrow_down,color: themeProvider.themeTextColor),
+                                children: units.isEmpty
+                                  ? [
+                                    Padding(
+                                    padding:
+                                      const EdgeInsets.symmetric(vertical: 8.0),
+                                    child: Text(
+                                      'No units available',
+                                      style: GoogleFonts.poppins(
+                                        color: themeProvider.themeTextColor ),
+                                    ),
+                                    )
+                                  ]
+                                  : units.map((u) {
+                                    return ListTile(
+                                    dense: true,
+                                    title: Text(u,
+                                      style: GoogleFonts.poppins(
+                                        color: themeProvider.themeTextColor)),
+                                    onTap: () {
+                                      field.didChange(u);
+                                      setState(() {
+                                      selectedUnit = u;
+                                      });
+                                      FocusScope.of(context).unfocus();
+                                    },
+                                    );
+                                  }).toList(),
+                              ),
+                              ),
+                              if (field.hasError)
+                              Padding(
+                                padding:
+                                  const EdgeInsets.only(left: 12.0, top: 6.0),
+                                child: Text(
+                                field.errorText ?? '',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.red, fontSize: 12),
+                                ),
+                              ),
+                            ],
+                            );
+                          },
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _quantityController,
+                                label: 'Quantity',
+                                keyboardType: TextInputType.number,
+                                validator: (v) => _validateNumber(v, isInt: true),
+                              ),
                             ),
-                          )
-                          .toList(),
-                      onChanged: (val) =>
-                          _updateSelectedCategory(val, provider.categories),
-                      decoration: _getDropdownDecoration('Category'),
-                      validator: (v) => v == null ? 'Select a category' : null,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  _buildAddCategoryButton(),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _quantityController,
-                      label: 'Quantity',
-                      keyboardType: TextInputType.number,
-                      validator: (v) => _validateNumber(v, isInt: true),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _minimumStockController,
-                      label: 'Min Stock',
-                      keyboardType: TextInputType.number,
-                      validator: (v) => _validateNumber(v, isInt: true),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _maximumStockController,
-                      label: 'Max Stock',
-                      keyboardType: TextInputType.number,
-                      validator: (v) => _validateNumber(v, isInt: true),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _purchaseRateController,
-                      label: 'Purchase Rate',
-                      prefixText: '﷼ ',
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (v) => _validateNumber(v),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _purchaseTaxRateController,
-                      label: 'Purchase Tax Rate',
-                      prefixText: '﷼ ',
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (v) => _validateNumber(v),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                value: selectedUnit,
-                items:
-                    [
-                          'pcs',
-                          'piece',
-                          'unit',
-                          'kg',
-                          'g',
-                          'mg',
-                          'ton',
-                          'tonne',
-                          'lb',
-                          'oz',
-                          'ltr',
-                          'l',
-                          'ml',
-                          'cl',
-                          'm3',
-                          'cm3',
-                          'm',
-                          'cm',
-                          'mm',
-                          'inch',
-                          'ft',
-                          'yard',
-                          'dozen',
-                          'pair',
-                          'set',
-                          'box',
-                          'carton',
-                          'case',
-                          'pack',
-                          'packet',
-                          'sachet',
-                          'bag',
-                          'bottle',
-                          'can',
-                          'jar',
-                          'tube',
-                          'roll',
-                          'sheet',
-                          'tray',
-                          'pallet',
-                          'reel',
-                          'spool',
-                          'bundle',
-                          'stick',
-                          'bar',
-                          'tablet',
-                          'capsule',
-                          'ampoule',
-                          'vial',
-                          'strip',
-                          'cup',
-                          'serving',
-                        ]
-                        .map(
-                          (u) => DropdownMenuItem<String>(
-                            value: u,
-                            child: Text(u, style: GoogleFonts.poppins()),
-                          ),
-                        )
-                        .toList(),
-                onChanged: (val) => setState(() => selectedUnit = val),
-                decoration: _getDropdownDecoration('Product Unit'),
-                validator: (v) => v == null ? 'Select a product unit' : null,
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _saleRateController,
-                      label: 'Sale Rate',
-                      prefixText: '﷼ ',
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (v) => _validateNumber(v),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _saleTaxRateController,
-                      label: 'Sale Tax Rate',
-                      prefixText: '﷼ ',
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (v) => _validateNumber(v),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _minimumSaleRateController,
-                      label: 'Min Sale Rate',
-                      prefixText: '﷼ ',
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (v) => _validateNumber(v),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _maximumSaleRateController,
-                      label: 'Max Sale Rate',
-                      prefixText: '﷼ ',
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (v) => _validateNumber(v),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _totalAmountController,
-                      label: 'Total Amount',
-                      prefixText: '﷼ ',
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      enabled: false,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: TextEditingController(
-                        text: widget.product.id,
-                      ),
-                      label: 'Product ID',
-                      enabled: false,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _itemCodeController,
-                      label: 'Item Code',
-                      validator: (v) =>
-                          v?.isEmpty ?? true ? 'Enter Item code' : null,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _barCodeController,
-                      label: 'Barcode',
-                      validator: (v) =>
-                          v?.isEmpty ?? true ? 'Enter barcode' : null,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _buildTextField(
-                controller: _descriptionController,
-                label: 'Description',
-                validator: (v) =>
-                    v?.isEmpty ?? true ? 'Enter a description' : null,
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: Colors.grey, width: 1.5),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _minimumStockController,
+                                label: 'Min Stock',
+                                keyboardType: TextInputType.number,
+                                validator: (v) => _validateNumber(v, isInt: true),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _maximumStockController,
+                                label: 'Max Stock',
+                                keyboardType: TextInputType.number,
+                                validator: (v) => _validateNumber(v, isInt: true),
+                              ),
+                            ),
+                          ],
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        backgroundColor: Colors.white,
-                      ),
-                      child: Text(
-                        'Cancel',
-                        style: GoogleFonts.poppins(
-                          color: Colors.grey[600],
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _purchaseRateController,
+                                label: 'Purchase Rate',
+                                prefixText: '﷼ ',
+                                keyboardType: TextInputType.numberWithOptions(
+                                  decimal: true,
+                                ),
+                                validator: (v) => _validateNumber(v),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _purchaseTaxRateController,
+                                label: 'Purchase Tax Rate',
+                                prefixText: '﷼ ',
+                                keyboardType: TextInputType.numberWithOptions(
+                                  decimal: true,
+                                ),
+                                validator: (v) => _validateNumber(v),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
+                        const SizedBox(height: 12),
+                        
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _saleRateController,
+                                label: 'Sale Rate',
+                                prefixText: '﷼ ',
+                                keyboardType: TextInputType.numberWithOptions(
+                                  decimal: true,
+                                ),
+                                validator: (v) => _validateNumber(v),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _saleTaxRateController,
+                                label: 'Sale Tax Rate',
+                                prefixText: '﷼ ',
+                                keyboardType: TextInputType.numberWithOptions(
+                                  decimal: true,
+                                ),
+                                validator: (v) => _validateNumber(v),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _minimumSaleRateController,
+                                label: 'Min Sale Rate',
+                                prefixText: '﷼ ',
+                                keyboardType: TextInputType.numberWithOptions(
+                                  decimal: true,
+                                ),
+                                validator: (v) => _validateNumber(v),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _maximumSaleRateController,
+                                label: 'Max Sale Rate',
+                                prefixText: '﷼ ',
+                                keyboardType: TextInputType.numberWithOptions(
+                                  decimal: true,
+                                ),
+                                validator: (v) => _validateNumber(v),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _totalAmountController,
+                                label: 'Total Amount',
+                                prefixText: '',
+                                keyboardType: TextInputType.numberWithOptions(
+                                  decimal: true,
+                                ),
+                                enabled: true,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _buildTextField(
+                                controller: TextEditingController(
+                                  text: widget.product.id,
+                                ),
+                                label: 'Product ID',
+                                enabled: true,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _itemCodeController,
+                                label: 'Item Code',
+                                validator: (v) =>
+                                    v?.isEmpty ?? true ? 'Enter Item code' : null,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _buildTextField(
+                                controller: _barCodeController,
+                                label: 'Barcode',
+                                validator: (v) =>
+                                    v?.isEmpty ?? true ? 'Enter barcode' : null,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        _buildTextField(
+                          controller: _descriptionController,
+                          label: 'Description',
+                          validator: (v) =>
+                              v?.isEmpty ?? true ? 'Enter a description' : null,
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: GlassContainer(padding: EdgeInsets.all(0),borderRadius: 30 ,
+                                child: Center(
+                                  child: OutlinedButton(
+                                    onPressed: () => Navigator.of(context).pop(),
+                                    style: OutlinedButton.styleFrom(
+                                       side: BorderSide(color: Colors.transparent, width: 1.5),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(30),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      backgroundColor: Colors.transparent,
+                                    ),
+                                    child: Text(
+                                      'Cancel',
+                                      style: GoogleFonts.poppins(
+                                        color: themeProvider.themeTextColor ,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: InkWell(
+                                onTap: _submitUpdate,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [Colors.blue[300]!, Colors.blue[100]!],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
+                                    borderRadius: BorderRadius.circular(30),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    'Update',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.blue[900],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: InkWell(
-                      onTap: _submitUpdate,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Colors.blue[300]!, Colors.blue[100]!],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Update',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.blue[900],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
@@ -1033,29 +1225,31 @@ class _EditProductScreenState extends State<EditProductScreen> {
     );
   }
 
-  Widget _buildAddCategoryButton() {
-    return Container(
-      width: 75,
-      height: 48,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade400),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
+  Widget _buildAddCategoryButton() {final themeProvider=Provider.of<ThemeProvider>(context);
+    return GlassContainer(padding: EdgeInsets.symmetric(vertical: 5),borderRadius: 12,
+      child: Container(
+        width: 75,
+        height: 48,
+        decoration: BoxDecoration(
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(12),
-          onTap: () async {
-            await Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AddProductCategoryScreen(),
-              ),
-            );
-            setState(() {});
-          },
-          child: Center(child: Text('Add', style: GoogleFonts.poppins())),
+          // border: Border.all(color: Colors.grey.shade400),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AddProductCategoryScreen(),
+                ),
+              );
+              setState(() {});
+            },
+            child: Center(child: Text('Add', style: GoogleFonts.poppins(color: themeProvider.themeTextColor))),
+          ),
         ),
       ),
     );
@@ -1119,6 +1313,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
     String? Function(String?)? validator,
     bool enabled = true,
   }) {
+    final themeProvider=Provider.of<ThemeProvider>(context);
     return GlassContainer(borderRadius:12,padding: EdgeInsets.only(top :10),
       child: TextFormField(
         controller: controller,
@@ -1126,8 +1321,9 @@ class _EditProductScreenState extends State<EditProductScreen> {
         enabled: enabled,
         decoration: InputDecoration(
           labelText: label,
-          prefixText: prefixText,
-          labelStyle: GoogleFonts.poppins(color: Colors.grey[600]),
+          prefixText: prefixText,prefixStyle: TextStyle(color: themeProvider.themeTextColor),
+         
+          labelStyle: GoogleFonts.poppins(color: themeProvider.themeTextColor),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(color: const Color.fromARGB(0, 224, 224, 224)!),
@@ -1135,7 +1331,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(
-              color: const Color.fromARGB(255, 224, 224, 224),
+              color: const Color.fromARGB(0, 224, 224, 224),
               width: 1,
             ),
           ),
@@ -1146,7 +1342,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
             vertical: 12,
           ),
         ),
-        style: GoogleFonts.poppins(color: Colors.black87),
+        style: GoogleFonts.poppins(color: themeProvider.themeTextColor),
         validator: validator,
       ),
     );
@@ -1190,6 +1386,8 @@ class ProductsScreen extends StatelessWidget {
       barrierDismissible: true,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       pageBuilder: (context, animation, secondaryAnimation) {
+        final themeProvider=Provider.of<ThemeProvider>(context);
+        final languageProvider=Provider.of<LanguageProvider>(context);  
         return ScaleTransition(
           scale: Tween<double>(begin: 0.8, end: 1.0).animate(
             CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
@@ -1198,114 +1396,126 @@ class ProductsScreen extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          backgroundColor: Colors.white60,
+          backgroundColor: Colors.transparent,
           elevation: 8,
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-            Text(
-              'Add Stock',
-              style: GoogleFonts.poppins(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              color: ProductsScreenColors.teal,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Form(
-              key: formKey,
+          content: Container(height: 300,width: 300,
+            child: GlassContainer(blurStrength: 10,reflectionIntensity: 0.3,surfaceOpacity: 0,
               child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+                mainAxisSize: MainAxisSize.min,
+                children: [
                 Text(
-                product.name,
-                style: GoogleFonts.poppins(
+                 languageProvider.translate('add_stock'),
+                  style: GoogleFonts.poppins(
+                  fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  fontSize: 16,
-                  color: Colors.black87,
+                  color: themeProvider.themeTextColor,
+                  ),
                 ),
+                const SizedBox(height: 16),
+                Form(
+                  key: formKey,
+                  child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                    product.name,
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      color: themeProvider.themeTextColor,
+                    ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                    '${languageProvider.translate('current_stock')}: ${product.quantity}',
+                    style: GoogleFonts.poppins(color: themeProvider.themeTextColor.withOpacity(0.8)),
+                    ),
+                    const SizedBox(height: 12),
+                    _buildTextField(context,
+                    controller: quantityController,
+                    label: '${languageProvider.translate('additional_quantity')}',
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                      return '${languageProvider.translate('enter_quantity')}';
+                      }
+                      if (int.tryParse(value) == null) {
+                      return '${languageProvider.translate('enter_valid_number')}';
+                      }
+                      if (int.parse(value) <= 0) return '${languageProvider.translate('enter_positive_number')}';
+                      return null;
+                    },
+                    ),
+                  ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                'Current Stock: ${product.quantity}',
-                style: GoogleFonts.poppins(color: Colors.grey[600]),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                  Expanded(
+                    child: GlassContainer(padding: EdgeInsets.all(0),borderRadius: 30, 
+                      child: Center(
+                        child: TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text(
+                          '${languageProvider.translate('cancel')}',
+                          style: GoogleFonts.poppins(color: themeProvider.themeTextColor.withOpacity(0.8)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue.withOpacity(0.7),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      ),
+                      onPressed: () async {
+                      if (formKey.currentState!.validate()) {
+                        await context.read<ProductProvider>().updateStock(
+                        product.id,
+                        int.parse(quantityController.text),
+                        );
+                        Navigator.pop(context);
+                        if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                          content: Text(
+                            '${languageProvider.translate('stock_updated_successfully')}',
+                            style: GoogleFonts.poppins(),
+                          ),
+                          backgroundColor: ProductsScreenColors.teal,
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          ),
+                        );
+                        }
+                      }
+                      },
+                      child: Text(
+                      '${languageProvider.translate('update')}',
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                _buildTextField(
-                controller: quantityController,
-                label: 'Additional Quantity',
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                  return 'Enter quantity';
-                  }
-                  if (int.tryParse(value) == null) {
-                  return 'Enter valid number';
-                  }
-                  if (int.parse(value) <= 0) return 'Enter positive number';
-                  return null;
-                },
-                ),
-              ],
+                ],
               ),
             ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                'Cancel',
-                style: GoogleFonts.poppins(color: Colors.grey[600]),
-                ),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                backgroundColor: ProductsScreenColors.teal,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-                ),
-                onPressed: () async {
-                if (formKey.currentState!.validate()) {
-                  await context.read<ProductProvider>().updateStock(
-                  product.id,
-                  int.parse(quantityController.text),
-                  );
-                  Navigator.pop(context);
-                  if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                    content: Text(
-                      'Stock updated successfully',
-                      style: GoogleFonts.poppins(),
-                    ),
-                    backgroundColor: ProductsScreenColors.teal,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    ),
-                  );
-                  }
-                }
-                },
-                child: Text(
-                'Update',
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
-                ),
-              ),
-              ],
-            ),
-            ],
           ),
           ),
         );
@@ -1313,7 +1523,7 @@ class ProductsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTextField({
+  Widget _buildTextField(BuildContext context,{
     TextEditingController? controller,
     String? label,
     String? initialValue,
@@ -1323,17 +1533,18 @@ class ProductsScreen extends StatelessWidget {
     bool enabled = true,
     String? Function(String?)? validator,
   }) {
-    return GlassContainer(
-      child: TextFormField(
+    final themeProvider=Provider.of<ThemeProvider>(context);
+    return GlassContainer(padding: EdgeInsets.all(10),borderRadius: 12,
+      child: TextFormField(cursorColor: themeProvider.themeTextColor  ,
         controller: controller,
         initialValue: initialValue,
         readOnly: readOnly,
         enabled: enabled,
         keyboardType: keyboardType,
         decoration: InputDecoration(
-          labelText: label,
+          hintText: label,
           prefixText: prefixText,
-          labelStyle: GoogleFonts.poppins(color: Colors.grey[600]),
+          hintStyle: GoogleFonts.poppins(color: themeProvider.themeTextColor),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(color: Colors.transparent),
@@ -1372,6 +1583,8 @@ class ProductsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider=Provider.of<ThemeProvider>(context);
+    final languageProvider=Provider.of<LanguageProvider>(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Column(
@@ -1418,7 +1631,7 @@ class ProductsScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            'Add Category',
+                            languageProvider.translate('add_category'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
@@ -1468,7 +1681,7 @@ class ProductsScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            'Add Product',
+                            languageProvider.translate('add_product'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
@@ -1495,9 +1708,9 @@ class ProductsScreen extends StatelessWidget {
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: 'Search products...',
-                      hintStyle: TextStyle(color: Colors.white54),
-                      prefixIcon: const Icon(Icons.search, color: Colors.white),
+                      hintText: languageProvider.translate('search_products'),
+                      hintStyle: TextStyle(color: themeProvider.themeTextColor.withOpacity(0.7)),
+                      prefixIcon:  Icon(Icons.search, color: themeProvider.themeTextColor),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide(color: Colors.transparent),
@@ -1517,7 +1730,8 @@ class ProductsScreen extends StatelessWidget {
                         vertical: 12,
                       ),
                     ),
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(color: themeProvider.themeTextColor),
+                    cursorColor: themeProvider.themeTextColor ,
                     onChanged: (value) {
                       provider.notifyListeners();
                     },
@@ -1564,7 +1778,7 @@ class ProductsScreen extends StatelessWidget {
                             const Icon(Icons.delete, color: Colors.white),
                             const SizedBox(width: 12),
                             Text(
-                              'Delete',
+                              '${languageProvider.translate('delete')}',
                               style: GoogleFonts.poppins(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
@@ -1583,7 +1797,7 @@ class ProductsScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             title: Text(
-                              'Delete Product',
+                              '${languageProvider.translate('delete_product')}',
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1594,7 +1808,7 @@ class ProductsScreen extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'Are you sure you want to delete "${product.name}"?',
+                                    '${languageProvider.translate('confirm_delete_product')} "${product.name}"?',
                                     style: GoogleFonts.poppins(),
                                   ),
                                   SizedBox(height: 20),
@@ -1620,7 +1834,7 @@ class ProductsScreen extends StatelessWidget {
                                             backgroundColor: Colors.white,
                                           ),
                                           child: Text(
-                                            'Cancel',
+                                            '${languageProvider.translate('cancel')}',
                                             style: GoogleFonts.poppins(
                                               color: Colors.grey[600],
                                             ),
@@ -1636,7 +1850,7 @@ class ProductsScreen extends StatelessWidget {
                                           onPressed: () =>
                                               Navigator.of(context).pop(true),
                                           child: Text(
-                                            'Delete',
+                                            '${languageProvider.translate('delete')}',
                                             style: GoogleFonts.poppins(
                                               color: Colors.white,
                                             ),
@@ -1659,7 +1873,7 @@ class ProductsScreen extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Product deleted successfully',
+                                  '${languageProvider.translate('product_deleted_successfully')}',
                                   style: GoogleFonts.poppins(),
                                 ),
                                 backgroundColor: ProductsScreenColors.teal,
@@ -1676,7 +1890,7 @@ class ProductsScreen extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Error deleting product: $e',
+                                  '${languageProvider.translate('error_deleting_product')}: $e',
                                   style: GoogleFonts.poppins(),
                                 ),
                                 backgroundColor: Colors.red,
@@ -1731,7 +1945,7 @@ class ProductsScreen extends StatelessWidget {
                                                               .toUpperCase()
                                                         : 'P',
                                                     style: GoogleFonts.poppins(
-                                                      color: Colors.white,
+                                                      color: themeProvider.themeTextColor,
                                                       fontWeight: FontWeight.bold,
                                                       fontSize: 20,
                                                     ),
@@ -1745,7 +1959,7 @@ class ProductsScreen extends StatelessWidget {
                                             style: GoogleFonts.poppins(
                                               fontWeight: FontWeight.w600,
                                               fontSize: 16,
-                                              color: Colors.white,
+                                              color: themeProvider.themeTextColor,
                                             ),
                                           ),
                                           subtitle: Column(
@@ -1754,17 +1968,17 @@ class ProductsScreen extends StatelessWidget {
                                             children: [
                                               const SizedBox(height: 4),
                                               Text(
-                                                'Quantity: ${product.quantity}',
+                                              '${languageProvider.translate('quantity')}: ${product.quantity}',
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 14,
-                                                  color: Colors.white70,
+                                                  color: themeProvider.themeTextColor.withOpacity(0.7),
                                                 ),
                                               ),
                                               Text(
-                                                'Price: ${product.totalAmount.toStringAsFixed(2)}﷼',
+                                                '${languageProvider.translate('price')}: ${product.totalAmount.toStringAsFixed(2)}',
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 14,
-                                                  color: Colors.white70,
+                                                  color: themeProvider.themeTextColor.withOpacity(0.7),
                                                 ),
                                               ),
                                             ],
@@ -1786,7 +2000,7 @@ class ProductsScreen extends StatelessWidget {
                                                           ),
                                                     ),
                                                     title: Text(
-                                                      'Delete Product',
+                                                      '${languageProvider.translate('delete_product')}',
                                                       style: GoogleFonts.poppins(
                                                         fontSize: 20,
                                                         fontWeight:
@@ -1797,7 +2011,7 @@ class ProductsScreen extends StatelessWidget {
                                                       ),
                                                     ),
                                                     content: Text(
-                                                      'Are you sure you want to delete "${product.name}"?',
+                                                      '${languageProvider.translate('confirm_delete_product')} "${product.name}"?',
                                                       style:
                                                           GoogleFonts.poppins(
                                                             fontSize: 14,
@@ -1810,7 +2024,7 @@ class ProductsScreen extends StatelessWidget {
                                                               context,
                                                             ).pop(false),
                                                         child: Text(
-                                                          'Cancel',
+                                                          '${languageProvider.translate('cancel')}',
                                                           style:
                                                               GoogleFonts.poppins(
                                                                 color: Colors
@@ -1836,7 +2050,7 @@ class ProductsScreen extends StatelessWidget {
                                                               context,
                                                             ).pop(true),
                                                         child: Text(
-                                                          'Delete',
+                                                          '${languageProvider.translate('delete')}',
                                                           style:
                                                               GoogleFonts.poppins(
                                                                 fontWeight:
@@ -1862,7 +2076,7 @@ class ProductsScreen extends StatelessWidget {
                                                       ).showSnackBar(
                                                         SnackBar(
                                                           content: Text(
-                                                            'Product deleted successfully',
+                                                            '${languageProvider.translate('product_deleted_successfully')}',
                                                             style:
                                                                 GoogleFonts.poppins(),
                                                           ),
@@ -1888,7 +2102,7 @@ class ProductsScreen extends StatelessWidget {
                                                       ).showSnackBar(
                                                         SnackBar(
                                                           content: Text(
-                                                            'Error deleting product: $e',
+                                                            '${languageProvider.translate('error_deleting_product')}: $e',
                                                             style:
                                                                 GoogleFonts.poppins(),
                                                           ),
@@ -1924,7 +2138,7 @@ class ProductsScreen extends StatelessWidget {
                                                     color: Colors.red,
                                                   ),
                                                   title: Text(
-                                                    'Delete',
+                                                    '${languageProvider.translate('delete')}',
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 14,
                                                     ),
@@ -1941,7 +2155,7 @@ class ProductsScreen extends StatelessWidget {
                                                         .teal,
                                                   ),
                                                   title: Text(
-                                                    'Add Stock',
+                                                    '${languageProvider.translate('add_stock')}',
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 14,
                                                     ),
@@ -1989,12 +2203,11 @@ class ProductsScreen extends StatelessWidget {
                                                   children: [
                                                     Expanded(
                                                       child: Text(
-                                                        'Item Code: ${product.itemCode}',
+                                                        '${languageProvider.translate('item_code')}: ${product.itemCode}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2003,12 +2216,11 @@ class ProductsScreen extends StatelessWidget {
                                                       child: Text(
                                                         textAlign:
                                                             TextAlign.right,
-                                                        'Barcode: ${product.barcode}',
+                                                        '${languageProvider.translate('barcode')}: ${product.barcode}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2019,12 +2231,11 @@ class ProductsScreen extends StatelessWidget {
                                                   children: [
                                                     Expanded(
                                                       child: Text(
-                                                        'Category: ${product.productCategoryName}',
+                                                        '${languageProvider.translate('category')}: ${product.productCategoryName}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2033,12 +2244,11 @@ class ProductsScreen extends StatelessWidget {
                                                       child: Text(
                                                         textAlign:
                                                             TextAlign.right,
-                                                        'Unit In: ${product.productUnit}',
+                                                        '${languageProvider.translate('unit')}: ${product.productUnit}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2049,12 +2259,11 @@ class ProductsScreen extends StatelessWidget {
                                                   children: [
                                                     Expanded(
                                                       child: Text(
-                                                        'Purchase Rate: ${product.purchaseRate}',
+                                                        '${languageProvider.translate('purchase_rate')}: ${product.purchaseRate}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2063,12 +2272,12 @@ class ProductsScreen extends StatelessWidget {
                                                       child: Text(
                                                         textAlign:
                                                             TextAlign.right,
-                                                        'Tax Rate: ${product.purchaseTaxRate}',
+                                                        '${languageProvider.translate('purchase_tax_rate')}: ${product.purchaseTaxRate}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor 
+                                                                  ,
                                                             ),
                                                       ),
                                                     ),
@@ -2079,12 +2288,11 @@ class ProductsScreen extends StatelessWidget {
                                                   children: [
                                                     Expanded(
                                                       child: Text(
-                                                        'Sale Rate: ${product.saleRate}',
+                                                        '${languageProvider.translate('sale_rate')}: ${product.saleRate}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2093,12 +2301,11 @@ class ProductsScreen extends StatelessWidget {
                                                       child: Text(
                                                         textAlign:
                                                             TextAlign.right,
-                                                        'Sale Tax Rate: ${product.saleTaxRate}',
+                                                        '${languageProvider.translate('sale_tax_rate')}: ${product.saleTaxRate}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2109,12 +2316,11 @@ class ProductsScreen extends StatelessWidget {
                                                   children: [
                                                     Expanded(
                                                       child: Text(
-                                                        'Min Sale Rate: ${product.minimumSaleRate}',
+                                                        '${languageProvider.translate('min_sale_rate')}: ${product.minimumSaleRate}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2123,12 +2329,11 @@ class ProductsScreen extends StatelessWidget {
                                                       child: Text(
                                                         textAlign:
                                                             TextAlign.right,
-                                                        'Max Sale Rate: ${product.maximumSaleRate}',
+                                                        '${languageProvider.translate('max_sale_rate')}: ${product.maximumSaleRate}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2139,12 +2344,11 @@ class ProductsScreen extends StatelessWidget {
                                                   children: [
                                                     Expanded(
                                                       child: Text(
-                                                        'Min Stock: ${product.minimumStock}',
+                                                        '${languageProvider.translate('min_stock')}: ${product.minimumStock}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2153,12 +2357,11 @@ class ProductsScreen extends StatelessWidget {
                                                       child: Text(
                                                         textAlign:
                                                             TextAlign.right,
-                                                        'Max Stock: ${product.maximumStock}',
+                                                        '${languageProvider.translate('max_stock')}: ${product.maximumStock}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               fontSize: 14,
-                                                              color: Colors
-                                                                  .white,
+                                                              color: themeProvider.themeTextColor,
                                                             ),
                                                       ),
                                                     ),
@@ -2166,18 +2369,18 @@ class ProductsScreen extends StatelessWidget {
                                                 ),
                                                 const SizedBox(height: 6),
                                                 Text(
-                                                  'Product ID: ${product.id}',
+                                                  '${languageProvider.translate('product_id')}: ${product.id}',
                                                   style: GoogleFonts.poppins(
                                                     fontSize: 13,
-                                                    color: Colors.white,
+                                                    color: themeProvider.themeTextColor ,
                                                   ),
                                                 ),
                                                 const SizedBox(height: 6),
                                                 Text(
-                                                  'Added: ${product.createdAt != null ? product.createdAt!.toLocal().toString() : 'N/A'}',
+                                                  '${languageProvider.translate('added')}: ${product.createdAt != null ? product.createdAt!.toLocal().toString() : 'N/A'}',
                                                   style: GoogleFonts.poppins(
                                                     fontSize: 13,
-                                                    color: Colors.white,
+                                                    color: themeProvider.themeTextColor,
                                                   ),
                                                 ),
                                                 const SizedBox(height: 10),
@@ -2193,7 +2396,7 @@ class ProductsScreen extends StatelessWidget {
                                                         Icons.add_shopping_cart,
                                                       ),
                                                       label: Text(
-                                                        'Add Stock',
+                                                        '${languageProvider.translate('add_stock')}',
                                                         style:
                                                             GoogleFonts.poppins(),
                                                       ),
@@ -2230,7 +2433,7 @@ class ProductsScreen extends StatelessWidget {
                                                         color: Colors.grey,
                                                       ),
                                                       label: Text(
-                                                        'Edit',
+                                                        '${languageProvider.translate('edit')}',
                                                         style:
                                                             GoogleFonts.poppins(
                                                               color: Colors
@@ -2282,138 +2485,138 @@ class ProductsScreenColors {
   static const lightTeal = Color.fromARGB(255, 187, 222, 251);
 }
 
-class AddProductCategoryScreen extends StatelessWidget {
-  const AddProductCategoryScreen({super.key});
+// class AddProductCategoryScreen extends StatelessWidget {
+//   const AddProductCategoryScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final TextEditingController _categoryNameController =
-        TextEditingController();
-    final formKey = GlobalKey<FormState>();
+//   @override
+//   Widget build(BuildContext context) {
+//     final TextEditingController _categoryNameController =
+//         TextEditingController();
+//     final formKey = GlobalKey<FormState>();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Add Category',
-          style: GoogleFonts.poppins(
-            color: Colors.green[900],
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        backgroundColor: Colors.white,
-        centerTitle: true,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: formKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _categoryNameController,
-                decoration: InputDecoration(
-                  labelText: 'Category Name',
-                  labelStyle: GoogleFonts.poppins(color: Colors.grey[600]),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.grey[300]!),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                      color: Color.fromARGB(255, 224, 224, 224),
-                      width: 1,
-                    ),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                ),
-                validator: (value) => value == null || value.isEmpty
-                    ? 'Enter category name'
-                    : null,
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: Colors.grey, width: 1.5),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        backgroundColor: Colors.white,
-                      ),
-                      child: Text(
-                        'Cancel',
-                        style: GoogleFonts.poppins(
-                          color: Colors.grey[600],
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () async {
-                        if (formKey.currentState!.validate()) {
-                          final provider = context.read<ProductProvider>();
-                          final prefs = await SharedPreferences.getInstance();
-                          final userId =
-                              prefs.getString('userId') ?? 'admin123';
-                          await provider.addCategory(
-                            _categoryNameController.text.trim(),
-                            userId,
-                          );
-                          if (context.mounted) {
-                            Navigator.of(context).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Category added successfully',
-                                  style: GoogleFonts.poppins(),
-                                ),
-                                backgroundColor: Colors.green,
-                              ),
-                            );
-                          }
-                        }
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Colors.green[300]!, Colors.green[100]!],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Add',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.green[900],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
+//     return Scaffold(
+//       appBar: AppBar(
+//         title: Text(
+//           'Add Category',
+//           style: GoogleFonts.poppins(
+//             color: Colors.green[900],
+//             fontWeight: FontWeight.w500,
+//           ),
+//         ),
+//         backgroundColor: Colors.white,
+//         centerTitle: true,
+//       ),
+//       body: Padding(
+//         padding: const EdgeInsets.all(16.0),
+//         child: Form(
+//           key: formKey,
+//           child: Column(
+//             children: [
+//               TextFormField(
+//                 controller: _categoryNameController,
+//                 decoration: InputDecoration(
+//                   labelText: 'Category Name',
+//                   labelStyle: GoogleFonts.poppins(color: Colors.grey[600]),
+//                   enabledBorder: OutlineInputBorder(
+//                     borderRadius: BorderRadius.circular(12),
+//                     borderSide: BorderSide(color: Colors.grey[300]!),
+//                   ),
+//                   focusedBorder: OutlineInputBorder(
+//                     borderRadius: BorderRadius.circular(12),
+//                     borderSide: const BorderSide(
+//                       color: Color.fromARGB(255, 224, 224, 224),
+//                       width: 1,
+//                     ),
+//                   ),
+//                   filled: true,
+//                   fillColor: Colors.white,
+//                 ),
+//                 validator: (value) => value == null || value.isEmpty
+//                     ? 'Enter category name'
+//                     : null,
+//               ),
+//               const SizedBox(height: 20),
+//               Row(
+//                 children: [
+//                   Expanded(
+//                     child: OutlinedButton(
+//                       onPressed: () => Navigator.of(context).pop(),
+//                       style: OutlinedButton.styleFrom(
+//                         side: BorderSide(color: Colors.grey, width: 1.5),
+//                         shape: RoundedRectangleBorder(
+//                           borderRadius: BorderRadius.circular(30),
+//                         ),
+//                         padding: const EdgeInsets.symmetric(vertical: 12),
+//                         backgroundColor: Colors.white,
+//                       ),
+//                       child: Text(
+//                         'Cancel',
+//                         style: GoogleFonts.poppins(
+//                           color: Colors.grey[600],
+//                           fontSize: 16,
+//                           fontWeight: FontWeight.w500,
+//                         ),
+//                       ),
+//                     ),
+//                   ),
+//                   const SizedBox(width: 12),
+//                   Expanded(
+//                     child: InkWell(
+//                       onTap: () async {
+//                         if (formKey.currentState!.validate()) {
+//                           final provider = context.read<ProductProvider>();
+//                           final prefs = await SharedPreferences.getInstance();
+//                           final userId =
+//                               prefs.getString('userId') ?? 'admin123';
+//                           await provider.addCategory(
+//                             _categoryNameController.text.trim(),
+//                             userId,
+//                           );
+//                           if (context.mounted) {
+//                             Navigator.of(context).pop();
+//                             ScaffoldMessenger.of(context).showSnackBar(
+//                               SnackBar(
+//                                 content: Text(
+//                                   'Category added successfully',
+//                                   style: GoogleFonts.poppins(),
+//                                 ),
+//                                 backgroundColor: Colors.green,
+//                               ),
+//                             );
+//                           }
+//                         }
+//                       },
+//                       child: Container(
+//                         decoration: BoxDecoration(
+//                           gradient: LinearGradient(
+//                             colors: [Colors.green[300]!, Colors.green[100]!],
+//                             begin: Alignment.topLeft,
+//                             end: Alignment.bottomRight,
+//                           ),
+//                           borderRadius: BorderRadius.circular(30),
+//                         ),
+//                         padding: const EdgeInsets.symmetric(vertical: 12),
+//                         alignment: Alignment.center,
+//                         child: Text(
+//                           'Add',
+//                           style: GoogleFonts.poppins(
+//                             fontSize: 16,
+//                             fontWeight: FontWeight.w600,
+//                             color: Colors.green[900],
+//                           ),
+//                         ),
+//                       ),
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
@@ -2668,7 +2871,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         createdAt: DateTime.now(),
       );
 
-      await provider.addProduct(product.toMap());
+      await provider.addProduct(product.toFirestore());
 
       if (mounted) {
         Navigator.of(context).pop();
@@ -2768,734 +2971,655 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider=Provider.of<ThemeProvider>(context);  
     final productIdPreview = DateTime.now().millisecondsSinceEpoch.toString();
     final provider = Provider.of<ProductProvider>(context);
+final categoryProvider=Provider.of<CategoryProvider>(context);
 
     return Scaffold(
-      appBar: AppBar(leadingWidth: 75,
-        leading: Container( padding: EdgeInsets.symmetric(vertical:  8,horizontal: 16), child: GlassContainer(padding: EdgeInsets.all(0), child: Center(child: Icon(Icons.keyboard_arrow_left_rounded,size: 28, color: Colors.white)))),
-        title: Text(
-          'Add Product',
-          style: GoogleFonts.poppins(
-            color: Colors.white,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        centerTitle: true,
-      ),
-      extendBodyBehindAppBar: true,
-      extendBody: true,
+      // appBar: AppBar(leadingWidth: 75,
+      //   leading: Container( padding: EdgeInsets.symmetric(vertical:  8,horizontal: 16), child: GlassContainer(padding: EdgeInsets.all(0), child: Center(child: Icon(Icons.keyboard_arrow_left_rounded,size: 28, color: themeProvider.themeTextColor)))),
+      //   title: Text(
+      //     'Add Product',
+      //     style: GoogleFonts.poppins(
+      //       color: themeProvider.themeTextColor,
+      //       fontWeight: FontWeight.w500,
+      //     ),
+      //   ),
+      //   backgroundColor: Colors.transparent,
+      //   centerTitle: true,
+      // ),
+      // extendBodyBehindAppBar: true,
+     extendBody: true,
       backgroundColor: Colors.transparent,
       body: Consumer<NavbarScreenController>(
         builder: (context, navBarProvider, _) {
           return Container(
             decoration: BoxDecoration(
-              gradient: navBarProvider.isDarkMode == false
-                  ? ThemeColors.blueRadialGradient
-                  : const RadialGradient(
-                      center: Alignment(0.0, -0.5),
-                      radius: 1.5,
-                      colors: [
-                        Colors.black,
-                        Colors.black,
-                        Colors.black,
-                        Colors.black,
-                        // Color(0xFF1E3A8A),
-                        // Color.fromARGB(255, 23, 50, 123),
-                        // Color.fromARGB(255, 24, 44, 99),
-                        // Color(0xFF0F172A),
-                      ],
-                      stops: [0.0, 0.5, 0.7, 1.0],
-                    ),
+              gradient: themeProvider.themeGradientBGColor
             ),
-            child: Padding(
-              padding: const EdgeInsets.only(
-                bottom: 16.0,
-                left: 16.0,
-                right: 16.0,
-              ),
-              child: Form(
-                key: _formKey,
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    const SizedBox(height: 16),
-                    _buildTextField(
-                      controller: _nameController,
-                      label: 'Product Name In English',
-                      validator: (v) =>
-                          v == null || v.isEmpty ? 'Enter product name' : null,
-                    ),
-                    const SizedBox(height: 12),
-                    _buildTextField(
-                      controller: _nameInArabicController,
-                      label: 'Product Name In Arabic',
-                      validator: (v) =>
-                          v == null || v.isEmpty ? 'Enter product name' : null,
-                    ),
-                    const SizedBox(height: 12),
-                    // Category selector
-                    provider.isLoading && provider.categories.isEmpty
-                        ? Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            child: const Row(
-                              children: [
-                                SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                                SizedBox(width: 12),
-                                Text('Loading categories...'),
-                              ],
-                            ),
-                          )
-                        : provider.categories.isEmpty
-                        ? Row(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  GlassContainer(padding: EdgeInsets.all(16),margin: EdgeInsets.all(12),child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(child: Icon(Icons.arrow_back, color: Colors.white)),
+                ),
+                Text(
+                  'Add Product',
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 20,
+                  ),
+                ),
+                SizedBox(width: 24), // Placeholder for alignment
+              ],
+            ),),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: 16.0,
+                        left: 16.0,
+                        right: 16.0,
+                      ),
+                      child: Form(
+                        key: _formKey,
+                        child: SingleChildScrollView(
+                          child: Column(
+                                       
                             children: [
-                              Expanded(
-                                child: TextFormField(
-                                  readOnly: true,
-                                  decoration: InputDecoration(
-                                    labelText: 'Category',
-                                    hintText: 'No categories found',
-                                    labelStyle: GoogleFonts.poppins(
-                                      color: Colors.grey[600],
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: BorderSide.none,
-                                    ),
-                                    filled: true,
-                                    fillColor: Colors.white,
-                                  ),
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.black87,
-                                  ),
-                                ),
+                              // const SizedBox(height: 16),
+                              _buildTextField(
+                                controller: _nameController,
+                                label: 'Product Name In English',
+                                validator: (v) =>
+                                    v == null || v.isEmpty ? 'Enter product name' : null,
                               ),
-                              const SizedBox(width: 12),
-                              Container(
-                                width: 60,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: Colors.grey.shade400,
-                                    width: .5,
-                                  ),
-                                ),
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(12),
-                                    onTap: () async {
-                                      await Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              const AddProductCategoryScreen(),
-                                        ),
-                                      );
-                                    },
-                                    child: Center(
-                                      child: Text(
-                                        'Add',
-                                        style: GoogleFonts.poppins(),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                              const SizedBox(height: 12),
+                              _buildTextField(
+                                controller: _nameInArabicController,
+                                label: 'Product Name In Arabic',
+                                validator: (v) =>
+                                    v == null || v.isEmpty ? 'Enter product name' : null,
                               ),
-                            ],
-                          )
-                        : Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey[300]!),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: DropdownButtonFormField<String>(
-                                    dropdownColor: Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                    padding: const EdgeInsets.only(left: 0),
-                                    value: selectedCategoryId,
-                                    items: provider.categories
-                                        .where(
-                                          (cat) =>
-                                              cat.addedById == provider.userId,
-                                        )
-                                        .map(
-                                          (category) =>
-                                              DropdownMenuItem<String>(
-                                                value: category.id,
-                                                child: Text(
-                                                  category.name,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: GoogleFonts.poppins(),
-                                                ),
+                              const SizedBox(height: 12),
+                              // Category selector
+                              Row(crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child:
+                              GlassContainer(
+                                padding: EdgeInsets.all(0),
+                                borderRadius: 12,
+                                child: FormField<String>(
+                                  initialValue: selectedCategoryId,
+                                  validator: (v) => v == null ? 'Select a category' : null,
+                                  builder: (field) {
+                                    final available = categoryProvider.categories
+                                        .where((cat) => cat.addedById == provider.userId)
+                                        .toList();
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Theme(
+                                          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                                          child: ExpansionTile(iconColor: themeProvider.themeTextColor,
+                                            tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                                            childrenPadding: const EdgeInsets.symmetric(horizontal: 8),
+                                            title: Text(
+                                              selectedCategoryName ?? 'Select Category',
+                                              style: GoogleFonts.poppins(
+                                                color: themeProvider.themeTextColor,
+                                                fontSize: 14,
                                               ),
-                                        )
-                                        .toList(),
-                                    onChanged: (val) {
-                                      setState(() {
-                                        selectedCategoryId = val;
-                                        if (val != null) {
-                                          try {
-                                            final selectedCategory = provider
-                                                .categories
-                                                .firstWhere(
-                                                  (cat) => cat.id == val,
-                                                );
-                                            selectedCategoryName =
-                                                selectedCategory.name;
-                                            print(
-                                              'Selected: $selectedCategoryId - $selectedCategoryName',
-                                            );
-                                          } catch (e) {
-                                            print('Error: $e');
-                                            selectedCategoryName = null;
-                                          }
-                                        } else {
-                                          selectedCategoryName = null;
-                                        }
-                                      });
-                                    },
-                                    decoration: InputDecoration(
-                                      labelText: 'Category',
-                                      labelStyle: GoogleFonts.poppins(
-                                        color: Colors.grey[600],
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      fillColor: Colors.white,
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 6,
+                                            ),
+                                            trailing:  Icon(Icons.keyboard_arrow_down ,color: themeProvider.themeTextColor),
+                                            children: available.isEmpty
+                                                ? [
+                                                    Padding(
+                                                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                      child: Text(
+                                                        'No categories found',
+                                                        style: GoogleFonts.poppins(color: Colors.white),
+                                                      ),
+                                                    )
+                                                  ]
+                                                : available.map((cat) {
+                                                    return ListTile(
+                                                      dense: true,
+                                                      title: Text(cat.name, style: GoogleFonts.poppins(color: themeProvider.themeTextColor)),
+                                                      onTap: () {
+                                                        // update form field and local selection
+                                                        field.didChange(cat.id);
+                                                        selectedCategoryId=cat.id;
+                                                        selectedCategoryName=cat.name;
+                                                        // updateSelectedCategory(cat.id, categoryProvider.categories);
+                                                        // close the tile by unfocusing (ExpansionTile will collapse on rebuild)
+                                                        FocusScope.of(context).unfocus();
+                                                      },
+                                                    );
+                                                  }).toList(),
                                           ),
+                                        ),
+                                        if (field.hasError)
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 12.0, top: 6.0),
+                                            child: Text(
+                                              field.errorText ?? '',
+                                              style: GoogleFonts.poppins(color: Colors.red, fontSize: 12),
+                                            ),
+                                          ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),),
+                            const SizedBox(width: 12),
+                            _buildAddCategoryButton(),
+                          ],
+                        ),
+                        
+                              const SizedBox(height: 12), 
+                              Row(
+                                children: [
+                                  
+                                    Expanded(
+                                      child: GlassContainer(
+                                        padding: EdgeInsets.all(0),
+                                        borderRadius: 12,
+                                        child: FormField<String>(
+                                          initialValue: selectedUnit,
+                                          validator: (v) => v == null ? 'Select a product unit' : null,
+                                          builder: (field) {
+                                            final units = [
+                                              'pcs',
+                                              'piece',
+                                              'unit',
+                                              'kg',
+                                              'g',
+                                              'mg',
+                                              'ton',
+                                              'tonne',
+                                              'lb',
+                                              'oz',
+                                              'ltr',
+                                              'l',
+                                              'ml',
+                                              'cl',
+                                              'm3',
+                                              'cm3',
+                                              'm',
+                                              'cm',
+                                              'mm',
+                                              'inch',
+                                              'ft',
+                                              'yard',
+                                              'dozen',
+                                              'pair',
+                                              'set',
+                                              'box',
+                                              'carton',
+                                              'case',
+                                              'pack',
+                                              'packet',
+                                              'sachet',
+                                              'bag',
+                                              'bottle',
+                                              'can',
+                                              'jar',
+                                              'tube',
+                                              'roll',
+                                              'sheet',
+                                              'tray',
+                                              'pallet',
+                                              'reel',
+                                              'spool',
+                                              'bundle',
+                                              'stick',
+                                              'bar',
+                                              'tablet',
+                                              'capsule',
+                                              'ampoule',
+                                              'vial',
+                                              'strip',
+                                              'cup',
+                                              'serving',
+                                            ];
+                                            return Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Theme(
+                                                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                                                  child: ExpansionTile(
+                                                    iconColor: themeProvider.themeTextColor,
+                                                    tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                                                    childrenPadding: const EdgeInsets.symmetric(horizontal: 8),
+                                                    title: Text(
+                                                      selectedUnit ?? 'Select Product Unit',
+                                                      style: GoogleFonts.poppins(
+                                                        color: themeProvider.themeTextColor,
+                                                        fontSize: 14,
+                                                      ),
+                                                    ),
+                                                    trailing: Icon(Icons.keyboard_arrow_down, color: themeProvider.themeTextColor),
+                                                    children: units.isEmpty
+                                                        ? [
+                                                            Padding(
+                                                              padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                              child: Text(
+                                                                'No units available',
+                                                                style: GoogleFonts.poppins(color: themeProvider.themeTextColor),
+                                                              ),
+                                                            )
+                                                          ]
+                                                        : units.map((u) {
+                                                            return ListTile(
+                                                              dense: true,
+                                                              title: Text(u, style: GoogleFonts.poppins(color: themeProvider.themeTextColor)),
+                                                              onTap: () {
+                                                                field.didChange(u);
+                                                                setState(() {
+                                                                  selectedUnit = u;
+                                                                });
+                                                                FocusScope.of(context).unfocus();
+                                                              },
+                                                            );
+                                                          }).toList(),
+                                                  ),
+                                                ),
+                                                if (field.hasError)
+                                                  Padding(
+                                                    padding: const EdgeInsets.only(left: 12.0, top: 6.0),
+                                                    child: Text(
+                                                      field.errorText ?? '',
+                                                      style: GoogleFonts.poppins(color: Colors.red, fontSize: 12),
+                                                    ),
+                                                  ),
+                                              ],
+                                            );
+                                          },
+                                        ),
+                                      ),
                                     ),
-                                    validator: (v) => v == null || v.isEmpty
-                                        ? 'Select a category'
-                                        : null,
+                                  // const SizedBox(width: 12),
+                                  // Expanded(
+                                  //   child: _buildTextField(
+                                  //     controller: _quantityController,
+                                  //     label: 'Opening Stock',
+                                  //     keyboardType: TextInputType.number,
+                                  //     validator: (value) =>
+                                  //         _validateNumber(value, isInt: true),
+                                  //   ),
+                                  // ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _quantityController,
+                                      label: 'Opening Stock',
+                                      keyboardType: TextInputType.number,
+                                      validator: (value) =>
+                                          _validateNumber(value, isInt: true),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _minimumStockController,
+                                      label: 'Min Stock',
+                                      keyboardType: TextInputType.number,
+                                      validator: (value) =>
+                                          _validateNumber(value, isInt: true),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _maximumStockController,
+                                      label: 'Max Stock',
+                                      keyboardType: TextInputType.number,
+                                      validator: (value) =>
+                                          _validateNumber(value, isInt: true),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _purchaseRateController,
+                                      label: 'Purchase Rate',
+                                      prefixText: '﷼ ',
+                                      keyboardType: const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      validator: _validateNumber,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _purchaseTaxRateController,
+                                      label: 'Purchase Tax Rate',
+                                      prefixText: '﷼ ',
+                                      keyboardType: const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      validator: _validateNumber,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _saleRateController,
+                                      label: 'Sale Rate',
+                                      prefixText: '﷼ ',
+                                      keyboardType: const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      validator: _validateNumber,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _saleTaxRateController,
+                                      label: 'Sale Tax Rate',
+                                      prefixText: '﷼ ',
+                                      keyboardType: const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      validator: _validateNumber,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              // Warning message when sale rate is less than purchase rate
+                              if (_showLowPriceWarning)
+                                Container(
+                                  margin: const EdgeInsets.only(top: 12),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orange[50],
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: Colors.orange[300]!,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.warning_amber_rounded,
+                                        color: Colors.orange[700],
+                                        size: 24,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          'Warning: Sale rate is lower than purchase rate. You may be selling at a loss!',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.orange[900],
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                Container(
-                                  width: 50,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color: Colors.grey.shade400,
-                                      width: .5,
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _minimumSaleRateController,
+                                      label: 'Min Sale Rate',
+                                      prefixText: 'SAR',
+                                      keyboardType: const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      validator: _validateNumber,
                                     ),
                                   ),
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(10),
-                                      onTap: () async {
-                                        await Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                const AddProductCategoryScreen(),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _maximumSaleRateController,
+                                      label: 'Max Sale Rate',
+                                      prefixText: '﷼ ',
+                                      keyboardType: const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      validator: _validateNumber,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              // Warning for minimum sale rate less than purchase rate
+                              if (_showMinSaleRateWarning)
+                                Container(
+                                  margin: const EdgeInsets.only(top: 12),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orange[50],
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: Colors.orange[300]!,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.warning_amber_rounded,
+                                        color: Colors.orange[700],
+                                        size: 24,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          'Warning: Minimum sale rate is lower than purchase rate!',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.orange[900],
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
                                           ),
-                                        );
-                                      },
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              // Warning for maximum sale rate issues
+                              if (_showMaxSaleRateWarning)
+                                Container(
+                                  margin: const EdgeInsets.only(top: 12),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red[50],
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: Colors.red[300]!,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.error_outline,
+                                        color: Colors.red[700],
+                                        size: 24,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          'Error: Maximum sale rate cannot be less than sale rate or minimum sale rate!',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.red[900],
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _totalAmountController,
+                                      label: 'Total Amount',
+                                      prefixText: '',
+                                      keyboardType: const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      validator: _validateNumber,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: GlassContainer(borderRadius: 12,padding: EdgeInsets.all(0) ,
+                                      child: TextFormField(
+                                        initialValue: productIdPreview,
+                                        readOnly: true,
+                                        enabled: false,
+                                        decoration: InputDecoration(
+                                          hintText: 'Product ID',
+                                          labelStyle: GoogleFonts.poppins(
+                                            color: Colors.grey[600],
+                                          ),
+                                          disabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: BorderSide(
+                                              color: const Color.fromARGB(0, 224, 224, 224)!,
+                                            ),
+                                          ),
+                                          // filled: true,
+                                          // fillColor: Colors.grey[100],
+                                          contentPadding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 12,
+                                          ),
+                                        ),
+                                        style: GoogleFonts.poppins(color: themeProvider.themeTextColor.withOpacity(0.8)),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _itemCodeController,
+                                      label: 'Item Code',
+                                      validator: (value) => value == null || value.isEmpty
+                                          ? 'Enter Item code'
+                                          : null,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      controller: _barCodeController,
+                                      label: 'Barcode',
+                                      validator: (value) => value == null || value.isEmpty
+                                          ? 'Enter barcode'
+                                          : null,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              _buildTextField(
+                                controller: _descriptionController,
+                                label: 'Description',
+                                validator: (value) => value == null || value.isEmpty
+                                    ? 'Enter a description'
+                                    : null,
+                              ),
+                              const SizedBox(height: 20),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: GlassContainer(padding: EdgeInsets.all(0),
                                       child: Center(
+                                        child: OutlinedButton(
+                                          onPressed: () => Navigator.of(context).pop(),
+                                          style: OutlinedButton.styleFrom(
+                                            side: BorderSide(color: Colors.transparent, width: 1.5),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(30),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(vertical: 12),
+                                            backgroundColor: Colors.transparent,
+                                          ),
+                                          child: Text(
+                                            'Cancel',
+                                            style: GoogleFonts.poppins(
+                                              color: themeProvider.themeTextColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: InkWell(
+                                      onTap: _submit,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            colors: [
+                                              Colors.green[300]!,
+                                              Colors.green[100]!,
+                                            ],
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                          ),
+                                          borderRadius: BorderRadius.circular(30),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(vertical: 12),
+                                        alignment: Alignment.center,
                                         child: Text(
                                           'Add',
-                                          style: GoogleFonts.poppins(),
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.green[900],
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 4),
-                              ],
-                            ),
-                          ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: DropdownButtonFormField<String>(
-                            dropdownColor: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            value: selectedUnit,
-                            items:
-                                [
-                                      'pcs',
-                                      'piece',
-                                      'unit',
-                                      'kg',
-                                      'g',
-                                      'mg',
-                                      'ton',
-                                      'tonne',
-                                      'lb',
-                                      'oz',
-                                      'ltr',
-                                      'l',
-                                      'ml',
-                                      'cl',
-                                      'm3',
-                                      'cm3',
-                                      'm',
-                                      'cm',
-                                      'mm',
-                                      'inch',
-                                      'ft',
-                                      'yard',
-                                      'dozen',
-                                      'pair',
-                                      'set',
-                                      'box',
-                                      'carton',
-                                      'case',
-                                      'pack',
-                                      'packet',
-                                      'sachet',
-                                      'bag',
-                                      'bottle',
-                                      'can',
-                                      'jar',
-                                      'tube',
-                                      'roll',
-                                      'sheet',
-                                      'tray',
-                                      'pallet',
-                                      'reel',
-                                      'spool',
-                                      'bundle',
-                                      'stick',
-                                      'bar',
-                                      'tablet',
-                                      'capsule',
-                                      'ampoule',
-                                      'vial',
-                                      'strip',
-                                      'cup',
-                                      'serving',
-                                    ]
-                                    .map(
-                                      (u) => DropdownMenuItem<String>(
-                                        value: u,
-                                        child: Text(
-                                          u,
-                                          style: GoogleFonts.poppins(),
-                                        ),
-                                      ),
-                                    )
-                                    .toList(),
-                            onChanged: (val) {
-                              setState(() {
-                                selectedUnit = val;
-                              });
-                            },
-                            decoration: InputDecoration(
-                              labelText: 'Unit',
-                              labelStyle: GoogleFonts.poppins(
-                                color: Colors.grey[600],
+                                ],
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(
-                                  color: Colors.grey[300]!,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(
-                                  color: Color.fromARGB(255, 224, 224, 224),
-                                  width: 1,
-                                ),
-                              ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                            ),
-                            validator: (v) => v == null ? 'Select a product unit' : null,
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _quantityController,
-                            label: 'Opening Stock',
-                            keyboardType: TextInputType.number,
-                            validator: (value) =>
-                                _validateNumber(value, isInt: true),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _minimumStockController,
-                            label: 'Min Stock',
-                            keyboardType: TextInputType.number,
-                            validator: (value) =>
-                                _validateNumber(value, isInt: true),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _maximumStockController,
-                            label: 'Max Stock',
-                            keyboardType: TextInputType.number,
-                            validator: (value) =>
-                                _validateNumber(value, isInt: true),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _purchaseRateController,
-                            label: 'Purchase Rate',
-                            prefixText: '﷼ ',
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            validator: _validateNumber,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _purchaseTaxRateController,
-                            label: 'Purchase Tax Rate',
-                            prefixText: '﷼ ',
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            validator: _validateNumber,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _saleRateController,
-                            label: 'Sale Rate',
-                            prefixText: '﷼ ',
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            validator: _validateNumber,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _saleTaxRateController,
-                            label: 'Sale Tax Rate',
-                            prefixText: '﷼ ',
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            validator: _validateNumber,
-                          ),
-                        ),
-                      ],
-                    ),
-                    // Warning message when sale rate is less than purchase rate
-                    if (_showLowPriceWarning)
-                      Container(
-                        margin: const EdgeInsets.only(top: 12),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.orange[50],
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.orange[300]!,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.warning_amber_rounded,
-                              color: Colors.orange[700],
-                              size: 24,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                'Warning: Sale rate is lower than purchase rate. You may be selling at a loss!',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.orange[900],
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
                       ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _minimumSaleRateController,
-                            label: 'Min Sale Rate',
-                            prefixText: 'SAR',
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            validator: _validateNumber,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _maximumSaleRateController,
-                            label: 'Max Sale Rate',
-                            prefixText: '﷼ ',
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            validator: _validateNumber,
-                          ),
-                        ),
-                      ],
                     ),
-                    // Warning for minimum sale rate less than purchase rate
-                    if (_showMinSaleRateWarning)
-                      Container(
-                        margin: const EdgeInsets.only(top: 12),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.orange[50],
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.orange[300]!,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.warning_amber_rounded,
-                              color: Colors.orange[700],
-                              size: 24,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                'Warning: Minimum sale rate is lower than purchase rate!',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.orange[900],
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    // Warning for maximum sale rate issues
-                    if (_showMaxSaleRateWarning)
-                      Container(
-                        margin: const EdgeInsets.only(top: 12),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.red[50],
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.red[300]!,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.error_outline,
-                              color: Colors.red[700],
-                              size: 24,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                'Error: Maximum sale rate cannot be less than sale rate or minimum sale rate!',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.red[900],
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _totalAmountController,
-                            label: 'Total Amount',
-                            prefixText: '﷼ ',
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            validator: _validateNumber,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextFormField(
-                            initialValue: productIdPreview,
-                            readOnly: true,
-                            enabled: false,
-                            decoration: InputDecoration(
-                              labelText: 'Product ID',
-                              labelStyle: GoogleFonts.poppins(
-                                color: Colors.grey[600],
-                              ),
-                              disabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(
-                                  color: Colors.grey[300]!,
-                                ),
-                              ),
-                              filled: true,
-                              fillColor: Colors.grey[100],
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                            ),
-                            style: GoogleFonts.poppins(color: Colors.black87),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _itemCodeController,
-                            label: 'Item Code',
-                            validator: (value) => value == null || value.isEmpty
-                                ? 'Enter Item code'
-                                : null,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _barCodeController,
-                            label: 'Barcode',
-                            validator: (value) => value == null || value.isEmpty
-                                ? 'Enter barcode'
-                                : null,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _buildTextField(
-                      controller: _descriptionController,
-                      label: 'Description',
-                      validator: (value) => value == null || value.isEmpty
-                          ? 'Enter a description'
-                          : null,
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: Colors.grey, width: 1.5),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              backgroundColor: Colors.white,
-                            ),
-                            child: Text(
-                              'Cancel',
-                              style: GoogleFonts.poppins(
-                                color: Colors.grey[600],
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: InkWell(
-                            onTap: _submit,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Colors.green[300]!,
-                                    Colors.green[100]!,
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              alignment: Alignment.center,
-                              child: Text(
-                                'Add',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.green[900],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           );
@@ -3503,7 +3627,35 @@ class _AddProductScreenState extends State<AddProductScreen> {
       ),
     );
   }
-
+Widget _buildAddCategoryButton() {final themeProvider=Provider.of<ThemeProvider>(context);
+    return GlassContainer(padding: EdgeInsets.symmetric(vertical: 5),borderRadius: 12,
+      child: Container(
+        width: 75,
+        height: 48,
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          // border: Border.all(color: Colors.grey.shade400),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AddProductCategoryScreen(),
+                ),
+              );
+              setState(() {});
+            },
+            child: Center(child: Text('Add', style: GoogleFonts.poppins(color: themeProvider.themeTextColor))),
+          ),
+        ),
+      ),
+    );
+  }
   @override
   void dispose() {
     _saleRateController.removeListener(_onSaleRateChanged);
@@ -3529,3 +3681,4 @@ class _AddProductScreenState extends State<AddProductScreen> {
     super.dispose();
   }
 }
+

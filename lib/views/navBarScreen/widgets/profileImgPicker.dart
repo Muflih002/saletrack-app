@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/profileImagePickerController/profileImagePickerController.dart';
+import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class ProfileImagePicker extends StatefulWidget {
@@ -14,7 +15,7 @@ class _ProfileImagePickerState extends State<ProfileImagePicker> {
   bool _isHovered = false;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) {final themeProvider=Provider.of<ThemeProvider>(context);
     return Consumer<ProfileImageProvider>(
       builder: (context, profileProvider, child) {
         if (profileProvider.isLoading) {
@@ -61,7 +62,7 @@ class _ProfileImagePickerState extends State<ProfileImagePicker> {
                         child: !profileProvider.hasImage
                             ? Icon(
                                 Icons.person
-                                ,color: Colors.white60,size: 60,
+                                ,color: themeProvider.themeTextColor,size: 60,
                               )
                             : null,
                       ),

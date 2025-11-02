@@ -1,4 +1,4 @@
-package com.example.saletrack
+package com.muflih.softbill
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:liquid_glass_ui_design/liquid_glass_ui.dart';
 import 'package:saletrack/controllers/authProvider/authProvider.dart';
+import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -14,7 +15,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen>
     with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
-  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _showLoginText = false;
@@ -65,54 +66,49 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   void dispose() {
     _controller.dispose();
-    _phoneController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   void _handleLogin() async {
-    if (_formKey.currentState!.validate()) {
-      final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      final result = await authProvider.login(_phoneController.text.trim(), _passwordController.text.trim());
+  if (_formKey.currentState!.validate()) {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    
+    // Use attemptLogin instead of login - it handles error messages internally
+    final success = await authProvider.attemptLogin(
+      _emailController.text.trim(),
+      _passwordController.text.trim(),
+      authProvider.rememberMe, // or use a local checkbox state
+      context,
+    );
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      if (result['success']) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) =>  NavBarScreen()),
-          (route) => false,
-        );
-      } else {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result['message']),
-              backgroundColor: Colors.red[400],
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              margin: const EdgeInsets.all(16),
-            ),
-          );
-        }
-      }
+    if (success) {
+      // Show success message (optional)
+      authProvider.showSuccessSnackBar(context, 'Login successful!');
+      
+      // Navigate to home screen
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => NavBarScreen()),
+        (route) => false,
+      );
     }
+    // Error messages are already shown by attemptLogin via _showErrorSnackBar
   }
+}
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) {final themeProvider=Provider.of<ThemeProvider>(context);  
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
           Container(
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0.0, -0.5),
-                radius: 1.5,
-                colors: [Color(0xFF1E3A8A), Color(0xFF17327B), Color(0xFF182C63), Color(0xFF0F172A)],
-                stops: [0.0, 0.5, 0.7, 1.0],
-              ),
+            decoration:  BoxDecoration(
+              gradient: themeProvider.themeGradientBGColor
             ),
           ),
           Positioned.fill(
@@ -135,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      LiquidGlassEffect(
+                      LiquidGlassEffect(reflectionIntensity: 0.15,blurStrength: 0,
                         margin: EdgeInsets.zero,
                         padding: const EdgeInsets.all(16),
                         borderRadius: 30,
@@ -154,7 +150,7 @@ class _LoginScreenState extends State<LoginScreen>
                                         'assets/truck2.png',
                                         width: 100,
                                         height: 80,
-                                        color: Colors.white.withOpacity(0.9),
+                                        color: themeProvider.themeTextColor.withOpacity(0.9),
                                       ),
                                     ),
                                     SlideTransition(
@@ -163,17 +159,17 @@ class _LoginScreenState extends State<LoginScreen>
                                         'assets/truck.png',
                                         width: 100,
                                         height: 80,
-                                        color: Colors.white.withOpacity(0.9),
+                                        color: themeProvider.themeTextColor.withOpacity(0.9),
                                       ),
                                     ),
                                     if (_showLoginText)
-                                      const Text(
+                                       Text(
                                         'SaleTrack',
                                         style: TextStyle(
                                           fontFamily: 'SF Pro',
                                           fontSize: 45,
                                           fontWeight: FontWeight.w500,
-                                          color: Colors.white,
+                                          color: themeProvider.themeTextColor,
                                         ),
                                       ),
                                   ],
@@ -190,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen>
                           fontFamily: 'SF Pro',
                           fontSize: 32,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white.withOpacity(0.95),
+                          color: themeProvider.themeTextColor.withOpacity(0.95),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -199,11 +195,11 @@ class _LoginScreenState extends State<LoginScreen>
                         style: TextStyle(
                           fontFamily: 'SF Pro',
                           fontSize: 16,
-                          color: Colors.white.withOpacity(0.7),
+                          color: themeProvider.themeTextColor.withOpacity(0.7),
                         ),
                       ),
                       const SizedBox(height: 48),
-                      LiquidGlassEffect(
+                      LiquidGlassEffect(reflectionIntensity: 0.15,blurStrength: 0,
                         margin: EdgeInsets.zero,
                         padding: const EdgeInsets.all(24),
                         borderRadius: 24,
@@ -212,63 +208,71 @@ class _LoginScreenState extends State<LoginScreen>
                             GlassContainer(margin: EdgeInsets.zero,
                             padding: EdgeInsets.symmetric(vertical: 4,horizontal: 0),
                               borderRadius: 16,
-                              child: TextFormField(
-                                controller: _phoneController,
-                                keyboardType: TextInputType.phone,
-                                style: const TextStyle(
-                                  fontFamily: 'SF Pro',
-                                  color: Colors.white,
-                                  fontSize: 16,
+                              child: TextFormField(cursorColor: themeProvider.themeTextColor  ,
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              autocorrect: false,
+                              enableSuggestions: false,
+                              style:  TextStyle(
+                                fontFamily: 'SF Pro',
+                                color: themeProvider.themeTextColor,
+                                fontSize: 16,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: 'Email',
+                                hintStyle: TextStyle(color: themeProvider.themeTextColor.withOpacity(0.7), fontFamily: 'SF Pro'),
+                                prefixIcon: Icon(Icons.email_outlined, color: themeProvider.themeTextColor.withOpacity(0.7)),
+                              
+                                border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0)),
                                 ),
-                                decoration: InputDecoration(
-                                  labelText: 'Phone Number',
-                                  labelStyle: TextStyle(color: Colors.white.withOpacity(0.7), fontFamily: 'SF Pro'),
-                                  prefixIcon: Icon(Icons.phone_outlined, color: Colors.white.withOpacity(0.7)),
-                                
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: Colors.white.withOpacity(0.0)),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: Colors.white.withOpacity(0.0)),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: Colors.white.withOpacity(0.0), width: 2),
-                                  ),
-                                  errorBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: Colors.red.withOpacity(0.0)),
-                                  ),
-                                  focusedErrorBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: Colors.red.withOpacity(0.0), width: 2),
-                                  ),
+                                enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0)),
                                 ),
-                                validator: (value) => value?.isEmpty ?? true ? 'Please enter phone number' : null,
+                                focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0), width: 2),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide(color: Colors.red.withOpacity(0.0)),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide(color: Colors.red.withOpacity(0.0), width: 2),
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) return 'Please enter email';
+                                final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$');
+                                if (!emailRegex.hasMatch(value)) return 'Please enter a valid email';
+                                return null;
+                              },
                               ),
                             ),
                             const SizedBox(height: 20),
                             GlassContainer(margin: EdgeInsets.zero,
                             padding: EdgeInsets.symmetric(vertical: 4,horizontal: 0),
                               borderRadius: 16,
-                              child: TextFormField(
+                              child: TextFormField(cursorColor: themeProvider.themeTextColor,
                                 controller: _passwordController,
                                 obscureText: _obscurePassword,
-                                style: const TextStyle(
+                                style:  TextStyle(
                                   fontFamily: 'SF Pro',
-                                  color: Colors.white,
+                                  color: themeProvider.themeTextColor,
                                   fontSize: 16,
                                 ),
                                 decoration: InputDecoration(
                                   labelText: 'Password',
-                                  labelStyle: TextStyle(color: Colors.white.withOpacity(0.7), fontFamily: 'SF Pro'),
-                                  prefixIcon: Icon(Icons.lock_outline, color: Colors.white.withOpacity(0.7)),
+                                  labelStyle: TextStyle(color: themeProvider.themeTextColor.withOpacity(0.7), fontFamily: 'SF Pro'),
+                                  prefixIcon: Icon(Icons.lock_outline, color: themeProvider.themeTextColor.withOpacity(0.7)),
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                      color: Colors.white.withOpacity(0.7),
+                                      color: themeProvider.themeTextColor.withOpacity(0.7),
                                     ),
                                     onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                                   ),
@@ -276,15 +280,15 @@ class _LoginScreenState extends State<LoginScreen>
                                   // fillColor: Colors.white.withOpacity(0.1),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: Colors.white.withOpacity(0.0)),
+                                    borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0)),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: Colors.white.withOpacity(0.0)),
+                                    borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0)),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: Colors.white.withOpacity(0.0), width: 2),
+                                    borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0), width: 2),
                                   ),
                                   errorBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
@@ -310,7 +314,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     onPressed: authProvider.isLoading ? null : _handleLogin,
                                     style: ElevatedButton.styleFrom(
                                      backgroundColor: Colors.transparent,
-                                      foregroundColor: Colors.white,
+                                      foregroundColor: themeProvider.themeTextColor,
                                       elevation: 0,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
@@ -318,19 +322,20 @@ class _LoginScreenState extends State<LoginScreen>
                                       ),
                                     ),
                                     child: authProvider.isLoading
-                                        ? const SizedBox(
+                                        ? SizedBox(
                                             height: 24,
                                             width: 24,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
-                                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                              valueColor: AlwaysStoppedAnimation<Color>(themeProvider.themeTextColor),
                                             ),
                                           )
-                                        : const Text(
+                                        :  Text(
                                             'Login',
                                             style: TextStyle(
                                               fontFamily: 'SF Pro',
                                               fontSize: 18,
+                                              color: themeProvider.themeTextColor,
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),

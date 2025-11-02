@@ -1,7 +1,10 @@
 import 'dart:math';
+import 'dart:math' as math;
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:saletrack/controllers/languageProvider/laguageProvider.dart';
 import 'package:saletrack/controllers/navBarScreenController/navBarScreenController.dart';
+import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
@@ -364,7 +367,12 @@ class _HomeScreenContent extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   children: [
                     _HeaderSection(),
+                    HorizontalCalendar(),
+                    SizedBox(height: 8,),
+                    DeliveryDashboardCard(date: DateTime.now(),),
+                    // DeliveryCard(),
                     _SummarySection(stats: stats),
+
                     AnimatedTopThreeCustomersContainer(stats: stats),
                     _SalesOverviewSection(stats: stats),
 
@@ -407,30 +415,46 @@ class _LoadingIndicator extends StatelessWidget {
 class _HeaderSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final languageProvider = Provider.of<LanguageProvider>(context);
+    
     return Consumer<HomeProvider>(
       builder: (context, provider, child) {
         return Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: GlassContainer(
             borderRadius: 20,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  "Business Overview",
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      languageProvider.translate('business_summary'),
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: themeProvider.themeTextColor,
+                      ),
+                    ),
+                    // Language selector button
+                    // IconButton(
+                    //   icon: Icon(Icons.language, color: themeProvider.themeTextColor),
+                    //   onPressed: () => showLanguageDialog(context),
+                    // ),
+                  ],
                 ),
-                SizedBox(height: 6),
+                SizedBox(height: 0),
                 Row(
                   children: [
                     Text(
                       provider.stats?['dateRange'] ?? '',
-                      style: TextStyle(fontSize: 14, color: Colors.white60),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: themeProvider.themeTextColor.withOpacity(0.7),
+                      ),
                     ),
                     SizedBox(width: 10),
                     Expanded(
@@ -448,13 +472,13 @@ class _HeaderSection extends StatelessWidget {
                               Icon(
                                 Icons.calendar_month_rounded,
                                 size: 22,
-                                color: Colors.white,
+                                color: themeProvider.themeTextColor.withOpacity(0.8),
                               ),
                               SizedBox(width: 10),
                               Text(
-                                'Date Range',
+                                languageProvider.translate('date_range'),
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: themeProvider.themeTextColor.withOpacity(0.8),
                                   fontSize: 18,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -647,135 +671,117 @@ class _SummarySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final navBarProvider = Provider.of<NavbarScreenController>(
-      context,
-      listen: false,
-    );
+    final navBarProvider = Provider.of<NavbarScreenController>(context, listen: false);
+    final languageProvider = Provider.of<LanguageProvider>(context);
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
         children: [
-          // Row 1: Customers & Products
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: InkWell(
-                  onTap: () => navBarProvider.setIndex(2), // Customer screen
+                  onTap: () => navBarProvider.setIndex(2),
                   child: _SummaryCard(
-                    label: "Customers",
+                    label: languageProvider.translate('customers'),
                     value: stats['totalCustomers'].toString(),
-                    color: Color(0xFF007BFF),
-                    icon: LucideIcons.users, // Better customer icon
+                    color: Color.fromARGB(255, 79, 164, 255),
+                    icon: LucideIcons.users,
                   ),
                 ),
               ),
-              SizedBox(width: 15),
+              SizedBox(width: 10),
               Expanded(
                 child: InkWell(
-                  onTap: () => navBarProvider.setIndex(1), // Products screen
+                  onTap: () => navBarProvider.setIndex(1),
                   child: _SummaryCard(
-                    label: "Products",
+                    label: languageProvider.translate('products'),
                     value: stats['totalProducts'].toString(),
                     color: Color(0xFFFF6B00),
-                    icon: LucideIcons.package, // Product inventory icon
+                    icon: LucideIcons.package,
                   ),
                 ),
               ),
-            ],
-          ),
-
-          SizedBox(height: 15),
-
-          // Row 2: Vendors & Enquiries
-          Row(
-            children: [
+              SizedBox(width: 10),
               Expanded(
                 child: InkWell(
-                  onTap: () => navBarProvider.setIndex(2), // Vendors screen
+                  onTap: () => navBarProvider.setIndex(2),
                   child: _SummaryCard(
-                    label: "Vendors",
+                    label: languageProvider.translate('vendors'),
                     value: stats['totalVendors'].toString(),
-                    color: Color(0xFF00C853),
-                    icon: LucideIcons.store, // Vendor/Business icon
+                    color: Color.fromARGB(255, 0, 255, 195),
+                    icon: LucideIcons.store,
                   ),
                 ),
               ),
-              SizedBox(width: 15),
+              SizedBox(width: 10),
               Expanded(
                 child: InkWell(
-                  onTap: () => navBarProvider.setIndex(0), // Enquiries screen
+                  onTap: () => navBarProvider.setIndex(0),
                   child: _SummaryCard(
-                    label: "Enquiries",
+                    label: languageProvider.translate('enquiries'),
                     value: "${stats['totalEnquiries'].toStringAsFixed(0)}",
-                    color: Color(0xFF7C4DFF),
-                    icon: LucideIcons.messageSquare, // Enquiry/Question icon
+                    color: Color.fromARGB(255, 157, 121, 255),
+                    icon: LucideIcons.notepadText,
                   ),
                 ),
               ),
             ],
           ),
-
           SizedBox(height: 15),
-
-          // Row 3: Sales Returns & Purchase Returns
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: InkWell(
-                  onTap: () => navBarProvider.setIndex(0), // Sales screen
+                  onTap: () => navBarProvider.setIndex(0),
                   child: _SummaryCardwithRiyalIcon(
-                    label: "Sales",
+                    label: languageProvider.translate('sales'),
                     value: "${stats['totalSales'].toStringAsFixed(0)}",
-                    color: Color(0xFFFF4081),
-                    icon: LucideIcons.shoppingCart, // Point of sale icon
+                    color: Color.fromARGB(255, 16, 246, 39),
+                    icon: LucideIcons.shoppingCart,
                   ),
                 ),
               ),
               SizedBox(width: 15),
               Expanded(
                 child: InkWell(
-                  onTap: () =>
-                      navBarProvider.setIndex(2), // Sales Returns screen
+                  onTap: () => navBarProvider.setIndex(2),
                   child: _SummaryCardWithImage(
-                    label: "Sales Returns",
+                    label: languageProvider.translate('s_returns'),
                     value: "${stats['totalSalesReturn'].toStringAsFixed(0)}",
-                    color: Color(0xFFFFD600),
-                    imagePath: 'assets/return.png', // Return icon
+                    color: Color.fromARGB(255, 255, 179, 0),
+                    imagePath: 'assets/return.png',
                   ),
                 ),
               ),
             ],
           ),
-
           SizedBox(height: 15),
-
-          // Row 4: Purchase Orders & Sales
           Row(
             children: [
               Expanded(
                 child: InkWell(
-                  onTap: () =>
-                      navBarProvider.setIndex(2), // Purchase Orders screen
+                  onTap: () => navBarProvider.setIndex(2),
                   child: _SummaryCardwithRiyalIcon(
-                    label: "Purchases",
+                    label: languageProvider.translate('purchases'),
                     value: "${stats['totalPurchases'].toStringAsFixed(0)}",
                     color: Color(0xFF00E5FF),
-                    icon: LucideIcons.shoppingBag, // Shopping cart for purchase
+                    icon: LucideIcons.shoppingBag,
                   ),
                 ),
               ),
               SizedBox(width: 15),
               Expanded(
                 child: InkWell(
-                  onTap: () =>
-                      navBarProvider.setIndex(1), // Purchase Returns screen
+                  onTap: () => navBarProvider.setIndex(1),
                   child: _SummaryCardWithImage(
-                    label: "Purchase Returns",
+                    label: languageProvider.translate('p_returns'),
                     value: "${stats['totalPurchaseReturn'].toStringAsFixed(0)}",
-                    color: Color(0xFFE53935),
-                    imagePath: 'assets/return.png', // Undo/Return icon
+                    color: Color.fromARGB(255, 255, 5, 1),
+                    imagePath: 'assets/return.png',
                   ),
                 ),
               ),
@@ -969,8 +975,11 @@ class _AnimatedTopThreeCustomersContainerState
     }
   }
 
+  
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final languageProvider = Provider.of<LanguageProvider>(context);
     final top3Customers = Provider.of<HomeProvider>(context).top3Customers;
     final rankColors = [
       Colors.amber[600],
@@ -986,8 +995,8 @@ class _AnimatedTopThreeCustomersContainerState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Top 3 Customers",
+            Text(
+              languageProvider.translate('top_3_customers'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -996,11 +1005,11 @@ class _AnimatedTopThreeCustomersContainerState
             ),
             const SizedBox(height: 16),
             if (top3Customers.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 16.0),
                 child: Center(
                   child: Text(
-                    "No customers found for selected date range",
+                    languageProvider.translate('no_customers_found'),
                     style: TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                 ),
@@ -1056,15 +1065,15 @@ class _AnimatedTopThreeCustomersContainerState
                                   children: [
                                     Text(
                                       customer['name'],
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 16,
-                                        color: Colors.white,
+                                        color: themeProvider.themeTextColor,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      "${customer['orderCount']} orders",
+                                      "${customer['orderCount']} ${languageProvider.translate('orders')}",
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: Colors.grey[600],
@@ -1090,9 +1099,7 @@ class _AnimatedTopThreeCustomersContainerState
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: rankColors[index]?.withOpacity(
-                                        0.1,
-                                      ),
+                                      color: rankColors[index]?.withOpacity(0.1),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -1170,6 +1177,8 @@ class _SalesOverviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final languageProvider = Provider.of<LanguageProvider>(context);
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: GlassContainer(
@@ -1179,7 +1188,7 @@ class _SalesOverviewSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Sales Overview",
+              languageProvider.translate('sales_overview'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -1188,12 +1197,6 @@ class _SalesOverviewSection extends StatelessWidget {
             ),
             SizedBox(height: 12),
             SyncfusionBarChart(stats: stats),
-            // Example data point
-            // Uncomment if you have a _DailySalesBarChart widget
-            // SizedBox(
-            //   height: 150,
-            //   child: _DailySalesBarChart(dailySales: stats['dailySales']),
-            // ),
             SizedBox(height: 16),
           ],
         ),
@@ -1201,7 +1204,6 @@ class _SalesOverviewSection extends StatelessWidget {
     );
   }
 }
-
 class _SummaryCard extends StatelessWidget {
   final String label;
   final String value;
@@ -1219,37 +1221,29 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassContainer(
       borderRadius: 16,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       child: Center(
-        child: Row(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Icon(icon, color: color, size: 38),
-            SizedBox(width: 8),
-            Column(
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      value,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: color,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 2),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: color.withOpacity(0.8),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            Icon(icon, color: color, size: 35),
+            SizedBox(height: 8),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+            SizedBox(height: 0),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                color: color.withOpacity(0.8),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
@@ -1302,11 +1296,11 @@ class _SummaryCardwithRiyalIcon extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 2),
+                SizedBox(height: 0),
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 14,
                     color: color.withOpacity(0.8),
                     fontWeight: FontWeight.w600,
                   ),
@@ -1344,10 +1338,10 @@ class _SummaryCardWithImage extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Image.asset('$imagePath', width: 50, height: 45, color: color),
+            Image.asset('$imagePath', width: 42, height: 45, color: color),
             //  SizedBox(width: 8),
             // Icon(icon, color: color, size: 38),
-            SizedBox(width: 8),
+            SizedBox(width: 4),
             Column(
               children: [
                 Row(
@@ -1368,11 +1362,11 @@ class _SummaryCardWithImage extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 2),
+                SizedBox(height: 0),
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 14,
                     color: color.withOpacity(0.8),
                     fontWeight: FontWeight.w600,
                   ),
@@ -1386,6 +1380,1142 @@ class _SummaryCardWithImage extends StatelessWidget {
   }
 }
 
+
+// import 'package:flutter/material.dart';
+// import 'package:provider/provider.dart';
+// import 'package:intl/intl.dart';
+
+class HorizontalCalendar extends StatefulWidget {
+  const HorizontalCalendar({Key? key}) : super(key: key);
+
+  @override
+  _HorizontalCalendarState createState() => _HorizontalCalendarState();
+}
+
+class _HorizontalCalendarState extends State<HorizontalCalendar> {
+  late final ScrollController _scrollController;
+  final int _initialLoadDays = 60;
+  final int _loadMoreDays = 30;
+  final double _itemWidth = 53.0; // 40 width + 12 padding
+  
+  List<DateTime> _dates = [];
+  DateTime _earliestDate = DateTime.now();
+  DateTime _latestDate = DateTime.now();
+  bool _isLoadingBefore = false;
+  bool _isLoadingAfter = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeDates();
+    _scrollController = ScrollController();
+    _scrollController.addListener(_scrollListener);
+    
+    // Scroll to today after first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToToday(animate: false);
+    });
+  }
+
+  void _initializeDates() {
+    final today = DateTime.now();
+    final todayStart = DateTime(today.year, today.month, today.day);
+    
+    _earliestDate = todayStart.subtract(Duration(days: _initialLoadDays ~/ 2));
+    _latestDate = todayStart.add(Duration(days: _initialLoadDays ~/ 2));
+    
+    _dates = List.generate(
+      _initialLoadDays + 1,
+      (i) => _earliestDate.add(Duration(days: i)),
+    );
+  }
+
+  void _scrollListener() {
+    if (_scrollController.position.pixels <= 100 && !_isLoadingBefore) {
+      _loadMoreDatesBefore();
+    }
+    
+    if (_scrollController.position.pixels >= 
+        _scrollController.position.maxScrollExtent - 100 && !_isLoadingAfter) {
+      _loadMoreDatesAfter();
+    }
+  }
+
+  void _loadMoreDatesBefore() {
+    if (_isLoadingBefore) return;
+    
+    setState(() {
+      _isLoadingBefore = true;
+      final newEarliestDate = _earliestDate.subtract(Duration(days: _loadMoreDays));
+      final newDates = List.generate(
+        _loadMoreDays,
+        (i) => newEarliestDate.add(Duration(days: i)),
+      );
+      
+      _dates = [...newDates, ..._dates];
+      _earliestDate = newEarliestDate;
+      _isLoadingBefore = false;
+    });
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(
+          _scrollController.offset + (_loadMoreDays * _itemWidth),
+        );
+      }
+    });
+  }
+
+  void _loadMoreDatesAfter() {
+    if (_isLoadingAfter) return;
+    
+    setState(() {
+      _isLoadingAfter = true;
+      final newDates = List.generate(
+        _loadMoreDays,
+        (i) => _latestDate.add(Duration(days: i + 1)),
+      );
+      
+      _dates = [..._dates, ...newDates];
+      _latestDate = _latestDate.add(Duration(days: _loadMoreDays));
+      _isLoadingAfter = false;
+    });
+  }
+
+  void _scrollToToday({bool animate = true}) {
+    if (!_scrollController.hasClients) return;
+    
+    final today = DateTime.now();
+    final todayStart = DateTime(today.year, today.month, today.day);
+    
+    final todayIndex = _dates.indexWhere((date) => _isSameDay(date, todayStart));
+    
+    if (todayIndex != -1) {
+      // Calculate offset to center today's date
+      final screenWidth = MediaQuery.of(context).size.width;
+      final centerOffset = (todayIndex * _itemWidth) - (screenWidth / 2) + (_itemWidth / 2);
+      
+      if (animate) {
+        _scrollController.animateTo(
+          centerOffset.clamp(0.0, _scrollController.position.maxScrollExtent),
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _scrollController.jumpTo(
+          centerOffset.clamp(0.0, _scrollController.position.maxScrollExtent),
+        );
+      }
+    }
+  }
+
+  void _scrollToDateRange(DateTime start, DateTime end, {bool animate = true}) {
+    if (!_scrollController.hasClients) return;
+    
+    // Find start date index
+    final startIndex = _dates.indexWhere((date) => _isSameDay(date, start));
+    
+    if (startIndex != -1) {
+      // Calculate offset to show the start of the range centered or visible
+      final screenWidth = MediaQuery.of(context).size.width;
+      final centerOffset = (startIndex * _itemWidth) - (screenWidth / 2) + (_itemWidth / 2);
+      
+      if (animate) {
+        _scrollController.animateTo(
+          centerOffset.clamp(0.0, _scrollController.position.maxScrollExtent),
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _scrollController.jumpTo(
+          centerOffset.clamp(0.0, _scrollController.position.maxScrollExtent),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_scrollListener);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  bool _isInRange(DateTime candidate, DateTime start, DateTime end) {
+    final c = DateTime(candidate.year, candidate.month, candidate.day);
+    final s = DateTime(start.year, start.month, start.day);
+    final e = DateTime(end.year, end.month, end.day);
+    return (c.isAtSameMomentAs(s) || c.isAfter(s)) &&
+        (c.isAtSameMomentAs(e) || c.isBefore(e));
+  }
+
+  // Helper method to get weekday label with language support
+  String _getWeekdayLabel(int weekday, LanguageProvider languageProvider) {
+    const shortDays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    return languageProvider.translate(shortDays[weekday % 7]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final languageProvider = Provider.of<LanguageProvider>(context);
+    final provider = Provider.of<HomeProvider>(context);
+    final start = provider.startDate;
+    final end = provider.endDate;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Quick filter chips
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: Row(
+            children: [
+              _QuickChip(
+                label: languageProvider.translate('7d'),
+                selected: provider.isQuickFilterSelected(7),
+                onTap: () {
+                  provider.setQuickDateRange(7);
+                  // Scroll to show the date range after a brief delay
+                  Future.delayed(const Duration(milliseconds: 100), () {
+                    _scrollToDateRange(provider.startDate, provider.endDate);
+                  });
+                },
+              ),
+              const SizedBox(width: 8),
+              _QuickChip(
+                label: languageProvider.translate('30d'),
+                selected: provider.isQuickFilterSelected(30),
+                onTap: () {
+                  provider.setQuickDateRange(30);
+                  // Scroll to show the date range after a brief delay
+                  Future.delayed(const Duration(milliseconds: 100), () {
+                    _scrollToDateRange(provider.startDate, provider.endDate);
+                  });
+                },
+              ),
+              const SizedBox(width: 8),
+              _QuickChip(
+                label: languageProvider.translate('today'),
+                selected: _isSameDay(start, DateTime.now()) &&
+                    _isSameDay(end, DateTime.now()),
+                onTap: () {
+                  provider.setDateRange(DateTime.now(), DateTime.now());
+                  _scrollToToday(animate: true);
+                },
+              ),
+              const Spacer(),
+              IconButton(
+                onPressed: () => _scrollToToday(animate: true),
+                icon: Icon(
+                  Icons.today,
+                  color: themeProvider.themeTextColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+    
+        const SizedBox(height: 8),
+    
+        // Horizontal date list with infinite scroll
+        GlassContainer(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          borderRadius: 15,
+          child: SizedBox(
+            height: 90,
+            child: ListView.builder(
+              controller: _scrollController,
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: _dates.length,
+              itemBuilder: (context, index) {
+                final date = _dates[index];
+                final isSelectedSingle =
+                    _isSameDay(start, end) && _isSameDay(start, date);
+                final inRange = _isInRange(date, start, end);
+                final isStart = _isSameDay(date, start);
+                final isEnd = _isSameDay(date, end);
+                final isToday = _isSameDay(date, DateTime.now());
+              
+                // Get weekday label with language support
+                final weekdayLabel = _getWeekdayLabel(date.weekday, languageProvider);
+                
+                // Format day number (convert to Arabic numerals if needed)
+                final dayLabel = languageProvider.isArabic 
+                  ? _convertToArabicNumerals(date.day.toString())
+                  : date.day.toString();
+              
+                Color bgColor;
+                Color textColor;
+                if (isSelectedSingle) {
+                  bgColor = const Color(0xFF63BDFE);
+                  textColor = themeProvider.themeTextColor;
+                } else if (isStart || isEnd) {
+                  bgColor = const Color(0xFF6DC2FF);
+                  textColor = themeProvider.themeTextColor;
+                } else if (inRange) {
+                  bgColor = const Color(0x988BC7F1);
+                  textColor = themeProvider.themeTextColor;
+                } else {
+                  bgColor = Colors.transparent;
+                  textColor = themeProvider.themeTextColor.withOpacity(0.85);
+                }
+              
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                  child: GestureDetector(
+                    onTap: () {
+                      provider.setDateRange(date, date);
+                    },
+                    onLongPress: () async {
+                      final picked = await showDateRangePicker(
+                        context: context,
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
+                        initialDateRange: DateTimeRange(start: date, end: date),
+                      );
+                      if (picked != null) {
+                        provider.setDateRange(picked.start, picked.end);
+                        // Scroll to show the selected range
+                        _scrollToDateRange(picked.start, picked.end);
+                      }
+                    },
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          weekdayLabel,
+                          style: TextStyle(
+                            color: textColor.withOpacity(0.8),
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: [
+                              BoxShadow(
+                                color: bgColor.withOpacity(0.3),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: GlassContainer(
+                            padding: EdgeInsets.zero,
+                            child: Container(
+                              width: 40,
+                              height: 45,
+                              decoration: BoxDecoration(
+                                color: bgColor,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  dayLabel,
+                                  style: TextStyle(
+                                    color: textColor,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        if (isToday && !isStart && !isEnd)
+                          Text(
+                            languageProvider.translate('today'),
+                            style: TextStyle(
+                              color: themeProvider.themeTextColor.withOpacity(0.6),
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          )
+                        else if (isStart && !isEnd)
+                          Text(
+                            languageProvider.translate('start'),
+                            style: TextStyle(
+                              color: themeProvider.themeTextColor.withOpacity(0.6),
+                              fontSize: 10,
+                            ),
+                          )
+                        else if (isEnd && !isStart)
+                          Text(
+                            languageProvider.translate('end'),
+                            style: TextStyle(
+                              color: themeProvider.themeTextColor.withOpacity(0.6),
+                              fontSize: 10,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Helper method to convert English numerals to Arabic numerals
+  String _convertToArabicNumerals(String number) {
+    const Map<String, String> arabicNumerals = {
+      '0': '٠',
+      '1': '١',
+      '2': '٢',
+      '3': '٣',
+      '4': '٤',
+      '5': '٥',
+      '6': '٦',
+      '7': '٧',
+      '8': '٨',
+      '9': '٩',
+    };
+    
+    String result = number;
+    arabicNumerals.forEach((key, value) {
+      result = result.replaceAll(key, value);
+    });
+    return result;
+  }
+}
+
+
+class _QuickChip extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  final bool selected;
+  const _QuickChip({
+    Key? key,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final themeProvider=Provider.of<ThemeProvider>(context);  
+    final color = selected ? themeProvider.themeTextColor .withOpacity(0.3):Colors.transparent;
+    final textColor = selected ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.85);
+    return GestureDetector(
+      onTap: onTap,child: GlassContainer(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Container(
+        
+          // padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+           
+            boxShadow: [
+      BoxShadow(
+        color: color.withOpacity(selected?0.5:0), // Shadow color
+        blurRadius: 14, // Softness of the shadow
+        offset: Offset(0, 0), // Horizontal and vertical offset
+      ),
+    ],
+            // borderRadius: BorderRadius.circular(12),
+            // border: Border.all(color: Colors.white.withOpacity(0.04)),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(color: textColor, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class DeliveryDashboardCard extends StatefulWidget {
+  final int totalDeliveries;
+  final int completedDeliveries;
+  final int pendingDeliveries;
+  final int totalBottles;
+  final int completedBottles;
+  final int pendingBottles;
+  final DateTime date;
+
+  const DeliveryDashboardCard({
+    Key? key,
+    this.totalDeliveries = 20,
+    this.completedDeliveries = 15,
+    this.pendingDeliveries = 5,
+    this.totalBottles = 200,
+    this.completedBottles = 120,
+    this.pendingBottles = 80,
+    required this.date,
+  }) : super(key: key);
+
+  @override
+  State<DeliveryDashboardCard> createState() => _DeliveryDashboardCardState();
+}
+
+class _DeliveryDashboardCardState extends State<DeliveryDashboardCard>
+    with TickerProviderStateMixin {
+  late AnimationController _progressController;
+  late AnimationController _fadeController;
+  late AnimationController _scaleController;
+  
+  late Animation<double> _progressAnimation;
+  late Animation<double> _fadeAnimation;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    
+    // Progress animation for gauge
+    _progressController = AnimationController(
+      duration: Duration(milliseconds: 2000),
+      vsync: this,
+    );
+    
+    _progressAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _progressController,
+      curve: Curves.easeOutCubic,
+    ));
+
+    // Fade animation for text
+    _fadeController = AnimationController(
+      duration: Duration(milliseconds: 1500),
+      vsync: this,
+    );
+    
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeIn,
+    ));
+
+    // Scale animation for stats
+    _scaleController = AnimationController(
+      duration: Duration(milliseconds: 1200),
+      vsync: this,
+    );
+    
+    _scaleAnimation = Tween<double>(
+      begin: 0.8,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _scaleController,
+      curve: Curves.elasticOut,
+    ));
+
+    // Start animations
+    _progressController.forward();
+    _fadeController.forward();
+    Future.delayed(Duration(milliseconds: 300), () {
+      _scaleController.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _progressController.dispose();
+    _fadeController.dispose();
+    _scaleController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+     final languageProvider = Provider.of<LanguageProvider>(context);
+    final completionPercentage = (widget.completedDeliveries / widget.totalDeliveries * 100).round();
+    final dayName = _getDayName(widget.date.weekday, languageProvider);
+    final formattedDate = '${widget.date.day.toString().padLeft(2, '0')}/${widget.date.month.toString().padLeft(2, '0')}/${widget.date.year}';
+
+    return AnimatedBuilder(
+      animation: Listenable.merge([_progressAnimation, _fadeAnimation, _scaleAnimation]),
+      builder: (context, child) {
+        return FadeTransition(
+          opacity: _fadeAnimation,
+           child: GlassContainer(borderRadius: 15,  padding: EdgeInsets.all(0) ,margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8   ),
+          //   margin: EdgeInsets.all(16),
+          //   decoration: BoxDecoration(
+          //     gradient: LinearGradient(
+          //       begin: Alignment.topLeft,
+          //       end: Alignment.bottomRight,
+          //       colors: [
+          //         Color(0xFF3B5998),
+          //         Color(0xFF2E4A7C),
+          //         Color(0xFF1E3A5F),
+          //       ],
+          //     ),
+          //     borderRadius: BorderRadius.circular(24),
+          //     boxShadow: [
+          //       BoxShadow(
+          //         color: Colors.black.withOpacity(0.3),
+          //         blurRadius: 20,
+          //         offset: Offset(0, 10),
+          //       ),
+          //     ],
+          //   ),
+            child: Stack(
+              children: [
+                // Animated background patterns
+                Positioned(
+                  top: 40,
+                  left: 40,
+                  child: TweenAnimationBuilder(
+                    duration: Duration(seconds: 3),
+                    tween: Tween<double>(begin: 0, end: 1),
+                    builder: (context, double value, child) {
+                      return Transform.scale(
+                        scale: 0.8 + (value * 0.2),
+                        child: Opacity(
+                          opacity: 0.05 * value,
+                          child: Container(
+                            width: 120,
+                            height: 120,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: themeProvider.themeTextColor ,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Positioned(
+                  bottom: 40,
+                  right: 40,
+                  child: TweenAnimationBuilder(
+                    duration: Duration(seconds: 3),
+                    tween: Tween<double>(begin: 0, end: 1),
+                    builder: (context, double value, child) {
+                      return Transform.scale(
+                        scale: 0.8 + (value * 0.2),
+                        child: Opacity(
+                          opacity: 0.05 * value,
+                          child: Container(
+                            width: 150,
+                            height: 150,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.lightBlue,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                
+                // Content
+                Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: languageProvider.isArabic 
+                              ? CrossAxisAlignment.end 
+                              : CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                languageProvider.translate('today'),
+                                style: TextStyle(
+                                  color: themeProvider.themeTextColor.withOpacity(0.9),
+                                  fontSize: 18,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                languageProvider.translate('todays_deliveries').split(' ').last,
+                                style: TextStyle(
+                                  color: themeProvider.themeTextColor,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Column(
+                            crossAxisAlignment: languageProvider.isArabic 
+                              ? CrossAxisAlignment.start 
+                              : CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                formattedDate,
+                                style: TextStyle(
+                                  color: themeProvider.themeTextColor.withOpacity(0.9),
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                dayName,
+                                style: TextStyle(
+                                  color: themeProvider.themeTextColor.withOpacity(0.9),
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      
+                      SizedBox(height: 32),
+                      
+                      // Animated Progress Circle
+                      Center(
+                        child: SizedBox(
+                          height: 140,
+                          child: CustomPaint(
+                            painter: SemiCircleProgressPainter(
+                              percentage: completionPercentage,
+                              progress: _progressAnimation.value,
+                            ),
+                            child: Center(
+                              child: Padding(
+                                padding: EdgeInsets.only(top: 30),
+                                child: TweenAnimationBuilder(
+                                  duration: Duration(milliseconds: 2000),
+                                  tween: IntTween(begin: 0, end: completionPercentage),
+                                  curve: Curves.easeOutCubic,
+                                  builder: (context, int value, child) {
+                                    return Text(
+                                      '$value%',
+                                      style: TextStyle(
+                                        color: themeProvider.themeTextColor ,
+                                        fontSize: 48,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      
+                      // SizedBox(height: 32),
+                      
+                      // // Animated Stats Grid
+                      // ScaleTransition(
+                      //   scale: _scaleAnimation,
+                      //   child: Row(
+                      //     mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      //     children: [
+                      //       _buildStatColumn('Total', widget.totalDeliveries, 0),
+                      //       _buildStatColumn('Completed', widget.completedDeliveries, 200),
+                      //       _buildStatColumn('Pending', widget.pendingDeliveries, 400),
+                      //     ],
+                      //   ),
+                      // ),
+                      
+                      // SizedBox(height: 24),
+                      
+                      // Animated Bottom Stats
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: Container(
+                          padding: EdgeInsets.only(top: 24),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              top: BorderSide(
+                                color: themeProvider.themeTextColor.withOpacity(0.2),
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              Row(crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom:8.0),
+                                    child: Icon(LucideIcons.users600, color: themeProvider.themeTextColor, size: 24),
+                                  ),
+                                  SizedBox(width: 16),
+                                  Expanded(
+                                    child: _buildStatColumn(
+                                      languageProvider.translate('total'), 
+                                      widget.totalDeliveries, 
+                                      0,
+                                      languageProvider,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: _buildStatColumn(
+                                      languageProvider.translate('completed'), 
+                                      widget.completedDeliveries, 
+                                      200,
+                                      languageProvider,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: _buildStatColumn(
+                                      languageProvider.translate('pending'), 
+                                      widget.pendingDeliveries, 
+                                      400,
+                                      languageProvider,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              
+                              SizedBox(height: 12),
+                              
+                              // Bottles Row
+                              Row(
+                                children: [
+                                  Icon(LucideIcons.boxes400, color: themeProvider.themeTextColor, size: 24),
+                                  SizedBox(width: 16),
+                                  Expanded(
+                                    child: _buildAnimatedNumber(widget.totalBottles),
+                                  ),
+                                  Expanded(
+                                    child: _buildAnimatedNumber(widget.completedBottles),
+                                  ),
+                                  Expanded(
+                                    child: _buildAnimatedNumber(widget.pendingBottles),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+ Widget _buildStatColumn(String label, int value, int delay, LanguageProvider languageProvider) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    
+    return TweenAnimationBuilder(
+      duration: Duration(milliseconds: 1500),
+      tween: IntTween(begin: 0, end: value),
+      curve: Curves.easeOutCubic,
+      builder: (context, int animatedValue, child) {
+        return Column(
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                color: themeProvider.themeTextColor.withOpacity(0.8),
+                fontSize: 14,
+              ),
+            ),
+            SizedBox(height: 8),
+            Text(
+              _formatNumber(animatedValue),
+              style: TextStyle(
+                color: themeProvider.themeTextColor,
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildAnimatedNumber(int targetNumber) {
+    final themeProvider=Provider.of<ThemeProvider>(context);  
+    return TweenAnimationBuilder(
+      duration: Duration(milliseconds: 1800),
+      tween: IntTween(begin: 0, end: targetNumber),
+      curve: Curves.easeOutCubic,
+      builder: (context, int value, child) {
+        return Text(
+          _formatNumber(value),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: themeProvider.themeTextColor,
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+          ),
+        );
+      },
+    );
+  }
+
+  String _formatNumber(int number) {
+    return number.toString().replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]},',
+    );
+  }
+
+  String _getDayName(int weekday, LanguageProvider languageProvider) {
+    const daysEn = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    return languageProvider.translate(daysEn[weekday - 1]);
+  }
+}
+
+class SemiCircleProgressPainter extends CustomPainter {
+  final themeProvider=ThemeProvider();  
+  final int percentage;
+  final double progress;
+
+  SemiCircleProgressPainter({
+    required this.percentage,
+    required this.progress,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height - 20);
+    final radius = size.width / 2 - 20;
+
+    // Background arc
+    final backgroundPaint = Paint()
+      ..color = themeProvider.themeTextColor.withOpacity(0.3)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 20
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      math.pi,
+      math.pi,
+      false,
+      backgroundPaint,
+    );
+
+    // Animated progress arc
+    final progressPaint = Paint()
+      ..color = Color(0xFF60D5FA)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 20
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      math.pi,
+      math.pi * (percentage / 100) * progress,
+      false,
+      progressPaint,
+    );
+
+    // Animated needle
+    final needleAngle = math.pi + (math.pi * percentage / 100 * progress);
+    final needleEnd = Offset(
+      center.dx + radius * math.cos(needleAngle),
+      center.dy + radius * math.sin(needleAngle),
+    );
+
+    final needlePaint = Paint()
+      ..color = themeProvider.themeTextColor
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawLine(center, needleEnd, needlePaint);
+
+    // Needle center dot
+    canvas.drawCircle(
+      center,
+      4,
+      Paint()..color = themeProvider.themeTextColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant SemiCircleProgressPainter oldDelegate) {
+    return oldDelegate.progress != progress;
+  }
+}
+
+// Usage Example:
+// DeliveryDashboardCard(
+//   date: DateTime.now(),
+// )
+// Usage Example:
+// DeliveryDashboardCard(
+//   date: DateTime.now(),
+// )
+class DeliveryCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 300,
+      height: 200,
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Color(0xFF2A4066), // Blue background
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Background with subtle pattern (simulated with a container)
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF2A4066),
+                    Color(0xFF1E2A44),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Content
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Today's Deliveries",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  Text(
+                    "25/10/2025\nSaturday",
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 20),
+              Center(
+                child: CustomPaint(
+                  size: Size(200, 100),
+                  painter: ProgressArcPainter(percentage: 0.18),
+                  child: Center(
+                    child: Text(
+                      "18%",
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Column(
+                    children: [
+                      Icon(Icons.people, color: Colors.white70, size: 20),
+                      Text("Total", style: TextStyle(color: Colors.white70)),
+                      Text("14,300", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      Text("18,000", style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    ],
+                  ),
+                  Column(
+                    children: [
+                      Icon(Icons.check_circle, color: Colors.white70, size: 20),
+                      Text("Completed", style: TextStyle(color: Colors.white70)),
+                      Text("14,000", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      Text("16,000", style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    ],
+                  ),
+                  Column(
+                    children: [
+                      Icon(Icons.hourglass_empty, color: Colors.white70, size: 20),
+                      Text("Pending", style: TextStyle(color: Colors.white70)),
+                      Text("300", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      Text("2,000", style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ProgressArcPainter extends CustomPainter {
+  final double percentage;
+
+  ProgressArcPainter({required this.percentage});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    const radius = 50.0;
+    const startAngle = -0.5 * 3.14; // Start from top
+    final sweepAngle = 2 * 3.14 * percentage; // Proportion of the circle
+
+    // Background arc (full circle)
+    final backgroundPaint = Paint()
+      ..color = Colors.white24
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 20;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      startAngle,
+      2 * 3.14, // Full circle
+      false,
+      backgroundPaint,
+    );
+
+    // Progress arc
+    final progressPaint = Paint()
+      ..color = Color(0xFF4A90E2) // Blue from the image
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 20
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      startAngle,
+      sweepAngle,
+      false,
+      progressPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+}
 class ChartData {
   final String category;
   final double amount;
@@ -1446,12 +2576,13 @@ class _SyncfusionBarChartState extends State<SyncfusionBarChart> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider=Provider.of<ThemeProvider>(context);
     return Container(
       height: 200,
       // padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: Colors.white.withOpacity(0.0),
+        color: themeProvider.themeTextColor.withOpacity(0.0),
       ),
       child: SfCartesianChart(
         backgroundColor: Colors.transparent,
@@ -1461,7 +2592,7 @@ class _SyncfusionBarChartState extends State<SyncfusionBarChart> {
         primaryXAxis: CategoryAxis(
           majorGridLines: MajorGridLines(width: 0),
           labelStyle: TextStyle(
-            color: Colors.white.withOpacity(0.7),
+            color: themeProvider.themeTextColor.withOpacity(0.7),
             fontSize: 11,
             fontWeight: FontWeight.w500,
           ),
@@ -1470,18 +2601,18 @@ class _SyncfusionBarChartState extends State<SyncfusionBarChart> {
         primaryYAxis: NumericAxis(
           majorGridLines: MajorGridLines(
             width: 1,
-            color: Colors.white.withOpacity(0.1),
+            color: themeProvider.themeTextColor.withOpacity(0.1),
           ),
           labelStyle: TextStyle(
-            color: Colors.white.withOpacity(0.7),
+            color: themeProvider.themeTextColor.withOpacity(0.7),
             fontSize: 10,
           ),
           axisLine: AxisLine(width: 0),
           title: AxisTitle(
             text: 'Amount (in thousands)',
             textStyle: TextStyle(
-              color: Colors.white.withOpacity(0.5),
-              fontSize: 11,
+              color: themeProvider.themeTextColor.withOpacity(0.5),
+              fontSize: 12,
             ),
           ),
         ),
@@ -1496,7 +2627,7 @@ class _SyncfusionBarChartState extends State<SyncfusionBarChart> {
               isVisible: true,
               labelAlignment: ChartDataLabelAlignment.top,
               textStyle: TextStyle(
-                color: Colors.white,
+                color: themeProvider.themeTextColor,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
               ),
@@ -1512,7 +2643,7 @@ class _SyncfusionBarChartState extends State<SyncfusionBarChart> {
                       '${(chartData.amount * 1000).toStringAsFixed(0)}';
                 }
                 return Container(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  padding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
                   decoration: BoxDecoration(
                     color: chartData.color.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(4),
@@ -1520,15 +2651,15 @@ class _SyncfusionBarChartState extends State<SyncfusionBarChart> {
                   child: Text(
                     displayValue,
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
+                      color: themeProvider.themeTextColor,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 );
               },
             ),
-            spacing: 0.2,
+            spacing: 0.1,
           ),
         ],
       ),
@@ -1541,6 +2672,8 @@ class ButtonsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final languageProvider = Provider.of<LanguageProvider>(context);
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
@@ -1551,7 +2684,7 @@ class ButtonsSection extends StatelessWidget {
                 child: NavigationButton(
                   icon: LucideIcons.userPlus,
                   onPressed: () {},
-                  label: 'Add Customer',
+                  label: languageProvider.translate('add_customer'),
                 ),
               ),
               SizedBox(width: 10),
@@ -1559,7 +2692,7 @@ class ButtonsSection extends StatelessWidget {
                 child: NavigationButton(
                   icon: Icons.add_business_outlined,
                   onPressed: () {},
-                  label: 'Add Vendor',
+                  label: languageProvider.translate('add_vendor'),
                 ),
               ),
             ],
@@ -1571,7 +2704,7 @@ class ButtonsSection extends StatelessWidget {
                 child: NavigationButton(
                   icon: Icons.add_shopping_cart,
                   onPressed: () {},
-                  label: 'Add Sale',
+                  label: languageProvider.translate('add_sale'),
                 ),
               ),
               SizedBox(width: 10),
@@ -1579,7 +2712,7 @@ class ButtonsSection extends StatelessWidget {
                 child: NavigationButton(
                   icon: LucideIcons.shoppingBag,
                   onPressed: () {},
-                  label: 'Add Purchase',
+                  label: languageProvider.translate('add_purchase'),
                 ),
               ),
             ],
@@ -1591,7 +2724,7 @@ class ButtonsSection extends StatelessWidget {
                 child: NavigationButton(
                   icon: Icons.assignment_returned_outlined,
                   onPressed: () {},
-                  label: 'Add S.Return',
+                  label: languageProvider.translate('add_s_return'),
                 ),
               ),
               SizedBox(width: 10),
@@ -1599,7 +2732,7 @@ class ButtonsSection extends StatelessWidget {
                 child: NavigationButton(
                   icon: LucideIcons.clipboardPaste,
                   onPressed: () {},
-                  label: 'Add P.Return',
+                  label: languageProvider.translate('add_p_return'),
                 ),
               ),
             ],
@@ -1611,7 +2744,7 @@ class ButtonsSection extends StatelessWidget {
                 child: NavigationButton(
                   icon: LucideIcons.packagePlus,
                   onPressed: () {},
-                  label: 'Add Product',
+                  label: languageProvider.translate('add_product'),
                 ),
               ),
               SizedBox(width: 10),
@@ -1619,7 +2752,7 @@ class ButtonsSection extends StatelessWidget {
                 child: NavigationButton(
                   icon: LucideIcons.fileText,
                   onPressed: () {},
-                  label: 'Reports',
+                  label: languageProvider.translate('reports'),
                 ),
               ),
             ],
@@ -1629,7 +2762,6 @@ class ButtonsSection extends StatelessWidget {
     );
   }
 }
-
 class NavigationButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onPressed;
@@ -1643,6 +2775,7 @@ class NavigationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider=Provider.of<ThemeProvider>(context);
     return GlassContainer(
       borderRadius: 16,
       
@@ -1659,12 +2792,12 @@ class NavigationButton extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Icon(icon, color: Colors.white),
+                  Icon(icon, color: themeProvider.themeTextColor),
                   SizedBox(width: 5),
-                  Text(label, style: TextStyle(fontSize: 16, color: Colors.white)),
+                  Text(label, style: TextStyle(fontSize: 16, color: themeProvider.themeTextColor)),
                 ],
               ),
-              Icon(Icons.keyboard_arrow_right, color: Colors.white60),  
+              Icon(Icons.keyboard_arrow_right, color: themeProvider.themeTextColor.withOpacity(.5)),  
             ],
           ),
         ),
