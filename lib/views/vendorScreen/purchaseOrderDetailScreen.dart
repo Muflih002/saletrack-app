@@ -22,9 +22,7 @@ class OrderDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: themeProvider.themeGradientBGColor,
-        ),
+        decoration: BoxDecoration(gradient: themeProvider.themeGradientBGColor),
         child: SafeArea(
           child: Column(
             children: [
@@ -76,7 +74,8 @@ class OrderDetailScreen extends StatelessWidget {
                                   'Invoice Number',
                                   style: GoogleFonts.poppins(
                                     fontSize: 13,
-                                    color: themeProvider.themeTextColor.withOpacity(0.7),
+                                    color: themeProvider.themeTextColor
+                                        .withOpacity(0.7),
                                   ),
                                 ),
                                 Text(
@@ -97,11 +96,14 @@ class OrderDetailScreen extends StatelessWidget {
                                   'Order Date',
                                   style: GoogleFonts.poppins(
                                     fontSize: 13,
-                                    color: themeProvider.themeTextColor.withOpacity(0.7),
+                                    color: themeProvider.themeTextColor
+                                        .withOpacity(0.7),
                                   ),
                                 ),
                                 Text(
-                                  DateFormat('dd MMM yyyy, hh:mm a').format(order.orderDate),
+                                  DateFormat(
+                                    'dd MMM yyyy, hh:mm a',
+                                  ).format(order.orderDate),
                                   style: GoogleFonts.poppins(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -112,42 +114,61 @@ class OrderDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
 
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Order Status',
-                          style: GoogleFonts.poppins(
-                            fontSize: 13,fontWeight: FontWeight.w600,
-                            color: themeProvider.themeTextColor.withOpacity(0.6),
-                          ),
-                        ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Order Status',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: themeProvider.themeTextColor
+                                        .withOpacity(0.6),
+                                  ),
+                                ),
 
-
-                        Container(decoration: BoxDecoration( boxShadow: [
-                              BoxShadow(
-                                color:order.isPurchased==false? Colors.amberAccent.withOpacity(0.15):Colors.green.withOpacity(0.15), // shadow color
-                                spreadRadius: 1, // how wide the shadow spreads
-                                blurRadius: 10,   // how soft the shadow is
-                                offset: Offset(0,0), // horizontal and vertical offset
-                              ),
-                            ],
-                        ),
-                          child: order.isPurchased==false? Text(
-                            'Pending',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,fontWeight: FontWeight.w600,
-                              color: Colors.amberAccent[700],
+                                Container(
+                                  decoration: BoxDecoration(
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: order.isPurchased == false
+                                            ? Colors.amberAccent.withOpacity(
+                                                0.15,
+                                              )
+                                            : Colors.green.withOpacity(
+                                                0.15,
+                                              ), // shadow color
+                                        spreadRadius:
+                                            1, // how wide the shadow spreads
+                                        blurRadius:
+                                            10, // how soft the shadow is
+                                        offset: Offset(
+                                          0,
+                                          0,
+                                        ), // horizontal and vertical offset
+                                      ),
+                                    ],
+                                  ),
+                                  child: order.isPurchased == false
+                                      ? Text(
+                                          'Pending',
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.amberAccent[700],
+                                          ),
+                                        )
+                                      : Text(
+                                          'Purchased',
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.green,
+                                          ),
+                                        ),
+                                ),
+                              ],
                             ),
-                          ):Text(
-                            'Purchased',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,fontWeight: FontWeight.w600,
-                              color: Colors.green,
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
                           ],
                         ),
                       ),
@@ -190,7 +211,8 @@ class OrderDetailScreen extends StatelessWidget {
                             _InfoRow(
                               icon: LucideIcons.mapPin,
                               label: 'Address',
-                              value: '${order.vendorRoad}, ${order.vendorCity}\n${order.vendorDistrict}, ${order.vendorState} - ${order.vendorPin}',
+                              value:
+                                  '${order.vendorRoad}, ${order.vendorCity}\n${order.vendorDistrict}, ${order.vendorState} - ${order.vendorPin}',
                               themeProvider: themeProvider,
                             ),
                           ],
@@ -261,7 +283,11 @@ class OrderDetailScreen extends StatelessWidget {
 
                                 Row(
                                   children: [
-                                    Icon(LucideIcons.saudiRiyal600,color: Colors.green,size: 19,),
+                                    Icon(
+                                      LucideIcons.saudiRiyal600,
+                                      color: Colors.green,
+                                      size: 19,
+                                    ),
                                     Text(
                                       ' ${order.grandTotal.toStringAsFixed(2)}',
                                       style: GoogleFonts.poppins(
@@ -313,14 +339,66 @@ class OrderDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            
-            Row(
-              children: [
-                Expanded(child: InkWell(onTap: (){Navigator.push(context, MaterialPageRoute(builder: (context) => EditPurchaseOrderScreen(order: order),));}, child: GlassContainer(margin: EdgeInsets.symmetric(horizontal: 16), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(LucideIcons.pencil,color: themeProvider.themeTextColor,),Text('  Edit',style: TextStyle(color: themeProvider.themeTextColor),)],),))),
-           Expanded(child: InkWell(onTap: (){Navigator.push(context, MaterialPageRoute(builder: (context) => CreatePurchaseScreen(order: order),));}, child: GlassContainer(child: Center(child: Text('Create Purchase'),),)))
-              
-              ],
-            )
+
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  EditPurchaseOrderScreen(order: order),
+                            ),
+                          );
+                        },
+                        child: GlassContainer(
+                         
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                LucideIcons.pencil,
+                                color: themeProvider.themeTextColor,
+                              ),
+                              Text(
+                                '  Edit',
+                                style: GoogleFonts.poppins(fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                  color: themeProvider.themeTextColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 16,),
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  CreatePurchaseScreen(order: order),
+                            ),
+                          );
+                        },
+                        child: GlassContainer(
+                          child: Center(child: Text('Go To Purchase',style: GoogleFonts.poppins(fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                  color: themeProvider.themeTextColor,
+                                ),)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -448,9 +526,9 @@ class _ProductTile extends StatelessWidget {
                           fontSize: 12,
                           color: themeProvider.themeTextColor.withOpacity(0.6),
                         ),
-                      ), 
+                      ),
                       const SizedBox(width: 8),
-                      
+
                       _buildInfoChip(
                         'Qty: ${product['quantity']}',
                         LucideIcons.package,
@@ -461,49 +539,56 @@ class _ProductTile extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                     
                       _buildInfoChipWithIcon(
                         '${product['price']}',
                         LucideIcons.tag,
                         themeProvider,
                       ),
-                         const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.green.withOpacity(0.4)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // const Icon(LucideIcons.receipt, size: 14, color: Colors.green),
-                        // const SizedBox(width: 4),
-                        Text(
-                          'Total: ',
-                          style: GoogleFonts.poppins(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green,
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.green.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: Colors.green.withOpacity(0.4),
                           ),
                         ),
-                        Icon(LucideIcons.saudiRiyal600,color: Colors.green,size: 14),
-                        Text(
-                          '${product['lineGrand']}',
-                          style: GoogleFonts.poppins(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // const Icon(LucideIcons.receipt, size: 14, color: Colors.green),
+                            // const SizedBox(width: 4),
+                            Text(
+                              'Total: ',
+                              style: GoogleFonts.poppins(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green,
+                              ),
+                            ),
+                            Icon(
+                              LucideIcons.saudiRiyal600,
+                              color: Colors.green,
+                              size: 14,
+                            ),
+                            Text(
+                              '${product['lineGrand']}',
+                              style: GoogleFonts.poppins(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                
+                      ),
                     ],
                   ),
-               ],
+                ],
               ),
             ),
           ],
@@ -512,7 +597,11 @@ class _ProductTile extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoChip(String label, IconData icon, ThemeProvider themeProvider) {
+  Widget _buildInfoChip(
+    String label,
+    IconData icon,
+    ThemeProvider themeProvider,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -535,7 +624,12 @@ class _ProductTile extends StatelessWidget {
       ),
     );
   }
-  Widget _buildInfoChipWithIcon(String label, IconData icon, ThemeProvider themeProvider) {
+
+  Widget _buildInfoChipWithIcon(
+    String label,
+    IconData icon,
+    ThemeProvider themeProvider,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -554,7 +648,11 @@ class _ProductTile extends StatelessWidget {
               color: themeProvider.themeTextColor.withOpacity(0.7),
             ),
           ),
-          Icon(LucideIcons.saudiRiyal500,size: 13,color: themeProvider.themeTextColor.withOpacity(0.7),),
+          Icon(
+            LucideIcons.saudiRiyal500,
+            size: 13,
+            color: themeProvider.themeTextColor.withOpacity(0.7),
+          ),
           Text(
             label,
             style: GoogleFonts.poppins(
@@ -594,7 +692,12 @@ class _SummaryRow extends StatelessWidget {
             ),
           ),
           Row(
-            children: [Icon(LucideIcons.saudiRiyal500,color: themeProvider.themeTextColor,size: 15,),
+            children: [
+              Icon(
+                LucideIcons.saudiRiyal500,
+                color: themeProvider.themeTextColor,
+                size: 15,
+              ),
               Text(
                 value,
                 style: GoogleFonts.poppins(

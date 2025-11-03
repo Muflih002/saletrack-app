@@ -15,7 +15,7 @@ import 'package:saletrack/views/vendorScreen/purchaseReturnScreen.dart';
 class PurchaseDetailScreen extends StatefulWidget {
   final PurchaseModel purchase;
   const PurchaseDetailScreen({Key? key, required this.purchase})
-      : super(key: key);
+    : super(key: key);
 
   @override
   State<PurchaseDetailScreen> createState() => _PurchaseDetailScreenState();
@@ -36,7 +36,8 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
     final purchaseProv = Provider.of<PurchaseProvider>(context, listen: false);
 
     final bool canAddPayment =
-        widget.purchase.paymentStatus != 'paid' && widget.purchase.remainingAmount > 0;
+        widget.purchase.paymentStatus != 'paid' &&
+        widget.purchase.remainingAmount > 0;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -47,14 +48,15 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
             children: [
               // ───── Header ─────
               GlassContainer(
-                margin:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   children: [
                     InkWell(
                       onTap: () => Navigator.pop(context),
-                      child: Icon(Icons.keyboard_arrow_left,
-                          color: theme.themeTextColor),
+                      child: Icon(
+                        Icons.keyboard_arrow_left,
+                        color: theme.themeTextColor,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Text(
@@ -87,8 +89,11 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                         _InfoRow('Name', widget.purchase.vendorName, theme),
                         _InfoRow('Phone', widget.purchase.vendorPhone, theme),
                         _InfoRow('GST', widget.purchase.vendorGst, theme),
-                        _InfoRow('Address', widget.purchase.vendorAddress,
-                            theme),
+                        _InfoRow(
+                          'Address',
+                          widget.purchase.vendorAddress,
+                          theme,
+                        ),
 
                         const Divider(height: 32),
 
@@ -96,22 +101,27 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                         _SectionTitle('Dates', theme),
                         const SizedBox(height: 8),
                         _InfoRow(
-                            'Order Date',
-                            DateFormat('dd MMM yyyy')
-                                .format(widget.purchase.orderDate),
-                            theme),
+                          'Order Date',
+                          DateFormat(
+                            'dd MMM yyyy',
+                          ).format(widget.purchase.orderDate),
+                          theme,
+                        ),
                         _InfoRow(
-                            'Purchase Date',
-                            DateFormat('dd MMM yyyy')
-                                .format(widget.purchase.purchaseDate),
-                            theme),
+                          'Purchase Date',
+                          DateFormat(
+                            'dd MMM yyyy',
+                          ).format(widget.purchase.purchaseDate),
+                          theme,
+                        ),
 
                         const Divider(height: 32),
 
                         // ── Products ──
                         _SectionTitle(
-                            'Products (${widget.purchase.products.length})',
-                            theme),
+                          'Products (${widget.purchase.products.length})',
+                          theme,
+                        ),
                         const SizedBox(height: 8),
                         ...widget.purchase.products.map((p) {
                           final name = p['name'] ?? '—';
@@ -119,7 +129,7 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                           final price = p['price'] ?? '0';
                           final total =
                               (double.tryParse(qty) ?? 0) *
-                                  (double.tryParse(price) ?? 0);
+                              (double.tryParse(price) ?? 0);
                           return _ProductRow(
                             name: name,
                             qty: qty,
@@ -134,17 +144,37 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                         // ── Financial Summary ──
                         _SectionTitle('Financial Summary', theme),
                         const SizedBox(height: 8),
-                        _AmountRow('Total Amount',
-                            widget.purchase.totalAmount, Colors.blue, theme),
                         _AmountRow(
-                            'GST', widget.purchase.totalGst, Colors.purple, theme),
-                        _AmountRow('Grand Total',
-                            widget.purchase.grandTotal, Colors.indigo, theme),
+                          'Total Amount',
+                          widget.purchase.totalAmount,
+                          Colors.blue,
+                          theme,
+                        ),
+                        _AmountRow(
+                          'GST',
+                          widget.purchase.totalGst,
+                          Colors.purple,
+                          theme,
+                        ),
+                        _AmountRow(
+                          'Grand Total',
+                          widget.purchase.grandTotal,
+                          Colors.indigo,
+                          theme,
+                        ),
                         const Divider(height: 16),
-                        _AmountRow('Paid', widget.purchase.paidAmount,
-                            Colors.green, theme),
-                        _AmountRow('Remaining',
-                            widget.purchase.remainingAmount, Colors.orange, theme),
+                        _AmountRow(
+                          'Paid',
+                          widget.purchase.paidAmount,
+                          Colors.green,
+                          theme,
+                        ),
+                        _AmountRow(
+                          'Remaining',
+                          widget.purchase.remainingAmount,
+                          Colors.orange,
+                          theme,
+                        ),
 
                         const SizedBox(height: 12),
 
@@ -152,14 +182,19 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                         Center(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
-                              color: _statusColor(widget.purchase.paymentStatus)
-                                  .withOpacity(0.2),
+                              color: _statusColor(
+                                widget.purchase.paymentStatus,
+                              ).withOpacity(0.2),
                               borderRadius: BorderRadius.circular(30),
                               border: Border.all(
-                                  color: _statusColor(
-                                      widget.purchase.paymentStatus)),
+                                color: _statusColor(
+                                  widget.purchase.paymentStatus,
+                                ),
+                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -168,7 +203,8 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                                   _statusIcon(widget.purchase.paymentStatus),
                                   size: 16,
                                   color: _statusColor(
-                                      widget.purchase.paymentStatus),
+                                    widget.purchase.paymentStatus,
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
@@ -176,7 +212,8 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                                   style: GoogleFonts.poppins(
                                     fontWeight: FontWeight.w600,
                                     color: _statusColor(
-                                        widget.purchase.paymentStatus),
+                                      widget.purchase.paymentStatus,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -193,17 +230,16 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                           const SizedBox(height: 8),
                           TextField(
                             controller: _paymentCtrl,
-                            keyboardType:
-                                const TextInputType.numberWithOptions(
-                                    decimal: true),
-                            style:
-                                TextStyle(color: theme.themeTextColor),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            style: TextStyle(color: theme.themeTextColor),
                             decoration: InputDecoration(
                               hintText:
                                   'Enter amount (max ${widget.purchase.remainingAmount.toStringAsFixed(0)})',
                               hintStyle: GoogleFonts.poppins(
-                                  color: theme.themeTextColor
-                                      .withOpacity(0.5)),
+                                color: theme.themeTextColor.withOpacity(0.5),
+                              ),
                               prefixIcon: const Icon(LucideIcons.dollarSign),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -211,7 +247,8 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide(
-                                    color: theme.themeTextColor),
+                                  color: theme.themeTextColor,
+                                ),
                               ),
                             ),
                           ),
@@ -225,26 +262,30 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                                 backgroundColor: Colors.green,
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
-                                    borderRadius:
-                                        BorderRadius.circular(12)),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                               ),
                               onPressed: () async {
-                                final val = double.tryParse(
-                                        _paymentCtrl.text.trim()) ??
+                                final val =
+                                    double.tryParse(_paymentCtrl.text.trim()) ??
                                     0;
                                 if (val <= 0 ||
                                     val > widget.purchase.remainingAmount) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                        content: Text(
-                                            'Enter a valid amount')),
+                                      content: Text('Enter a valid amount'),
+                                    ),
                                   );
                                   return;
                                 }
                                 final ok = await purchaseProv.updatePayment(
-                                    context, widget.purchase.id, val);
+                                  context,
+                                  widget.purchase.id,
+                                  val,
+                                );
                                 if (ok) {
                                   _paymentCtrl.clear();
                                   // refresh the UI
@@ -261,7 +302,11 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                         _SectionTitle('Received By', theme),
                         const SizedBox(height: 8),
                         _InfoRow('Name', widget.purchase.receivedByName, theme),
-                        _InfoRow('Phone', widget.purchase.receivedByPhone, theme),
+                        _InfoRow(
+                          'Phone',
+                          widget.purchase.receivedByPhone,
+                          theme,
+                        ),
 
                         const SizedBox(height: 12),
 
@@ -272,8 +317,8 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                           Text(
                             widget.purchase.notes,
                             style: GoogleFonts.poppins(
-                                color: theme.themeTextColor
-                                    .withOpacity(0.8)),
+                              color: theme.themeTextColor.withOpacity(0.8),
+                            ),
                           ),
                         ],
                       ],
@@ -281,9 +326,30 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                   ),
                 ),
               ),
-           
-GestureDetector(onTap: (){Navigator.push(context, MaterialPageRoute(builder: (context) => PurchaseReturnScreen(purchase: widget.purchase),));}, child: GlassContainer(margin: EdgeInsets.symmetric(horizontal:  16), child: Center(child: Text('Purchase Return',style: TextStyle(color: theme.themeTextColor,fontSize: 16),),),))
-           
+
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          PurchaseReturnScreen(purchase: widget.purchase),
+                    ),
+                  );
+                },
+                child: GlassContainer(
+                  margin: EdgeInsets.symmetric(horizontal: 16,vertical: 16),
+                  child: Center(
+                    child: Text(
+                      'Purchase Return',
+                      style: TextStyle(
+                        color: theme.themeTextColor,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),

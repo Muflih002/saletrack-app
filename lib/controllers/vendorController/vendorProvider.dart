@@ -35,7 +35,7 @@ class VendorProvider extends ChangeNotifier {
 
   String get selectedType => _selectedType;
  bool get isVendor => _selectedType == 'vendors';
-  bool get isPurchaseOrder => _selectedType == 'purchaseReturns';
+  bool get isPurchaseOrder => _selectedType == 'purchaseOrders';
 
   // Select sales
   void selectVendor() {
@@ -45,22 +45,22 @@ class VendorProvider extends ChangeNotifier {
     }
   }
   // Select sales return
-  void selectPurchaseReturn() {
-    if (_selectedType != 'purchaseReturns') {
-      _selectedType = 'purchaseReturns';
+  void selectPurchaseOrders() {
+    if (_selectedType != 'purchaseOrders') {
+      _selectedType = 'purchaseOrders';
       notifyListeners();
     }
   }
 
   // Toggle between sales and sales return
   void toggle() {
-    _selectedType = _selectedType == 'vendors' ? 'purchaseReturns' : 'vendors';
+    _selectedType = _selectedType == 'vendors' ? 'purchaseOrders' : 'vendors';
     notifyListeners();
   }
 
   // Set specific type
   void setType(String type) {
-    if (type == 'vendors' || type == 'purchaseReturns') {
+    if (type == 'vendors' || type == 'purchaseOrders') {
       _selectedType = type;
       notifyListeners();
     }

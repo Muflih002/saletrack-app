@@ -3,13 +3,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:saletrack/controllers/languageProvider/laguageProvider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/controllers/vendorController/purchasesProvider.dart';
+import 'package:saletrack/controllers/vendorController/vendorProvider.dart';
 import 'package:saletrack/models/purchaseModel.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 import 'package:saletrack/views/productScreen/productScreen.dart';
 import 'package:saletrack/views/vendorScreen/addPurchaseScreen.dart';
 import 'package:saletrack/views/vendorScreen/purchaseDetailsScreen.dart';
+import 'package:saletrack/views/vendorScreen/purchaseReturnListScreen.dart';
 import 'package:saletrack/views/vendorScreen/purchaseReturnScreen.dart';
 
 class PurchasesListScreen extends StatefulWidget {
@@ -59,20 +62,25 @@ class _PurchasesListScreenState extends State<PurchasesListScreen> {
                         color: themeProvider.themeTextColor,
                       ),
                     ),
+                    
                     Text(
-                      'Purchases',
+                      purchaseProvider.isPurchases?'Purchases':'Purchase Returns',
                       style: GoogleFonts.poppins(
                         color: themeProvider.themeTextColor,
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    
                     const SizedBox(width: 20),
                   ],
                 ),
               ),
-
+PurchaseSelectionWidget(),
               // Search Bar
+
+              purchaseProvider.isPurchaseReturns?
+              Expanded(child: PurchaseReturnListScreen()):
               Expanded(
                 child: Column(
                   children: [
@@ -710,6 +718,92 @@ class _AmountChip extends StatelessWidget {
               fontSize: 13,
               fontWeight: FontWeight.bold,
               color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+
+class PurchaseSelectionWidget extends StatelessWidget {
+  
+  final double? fontSize;
+
+  const PurchaseSelectionWidget({
+    Key? key,
+
+    this.fontSize,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final themeProvider=Provider.of<ThemeProvider>(context);
+    final languageProvider=Provider.of<LanguageProvider>(context);
+    final purchaseProvider = Provider.of<PurchaseProvider>(context);
+
+  
+    final double textSize = fontSize ?? 14;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Row(
+        children: [
+          // SALES
+          Expanded(
+            child: GestureDetector(
+              onTap: () => purchaseProvider.selectPurchases(),
+              child:purchaseProvider.isPurchases? GlassContainer(
+                child: Center(
+                  child: Text(
+                    'Purchases',
+                    style: GoogleFonts.poppins(
+                      fontSize: textSize,
+                      fontWeight: FontWeight.w500,
+                      color: purchaseProvider.isPurchases ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
+                    ),
+                  ),
+                ),
+              ):Center(
+                child: Text(
+                      'Purchases',
+                      style: GoogleFonts.poppins(
+                        fontSize: textSize,
+                        fontWeight: FontWeight.w500,
+                        color: purchaseProvider.isPurchases ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
+                      ),
+                    ),
+              ),
+            ),
+          ),
+            
+          // SALES RETURN
+          Expanded(
+            child: GestureDetector(
+              onTap: () => purchaseProvider.selectPurchaseReturn(),
+              child:purchaseProvider.isPurchaseReturns? GlassContainer(
+                child: Center(
+                  child: Text(
+                    'Purchase Returns',
+                    style: GoogleFonts.poppins(
+                      fontSize: textSize,
+                      fontWeight: FontWeight.w500,
+                      color: purchaseProvider.isPurchaseReturns ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
+                    ),
+                  ),
+                ),
+              ):Center(
+                child: Text(
+                    'Purchase Returns',
+                    style: GoogleFonts.poppins(
+                      fontSize: textSize,
+                      fontWeight: FontWeight.w500,
+                      color: purchaseProvider.isPurchaseReturns ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
+                    ),
+                  ),
+              ),
             ),
           ),
         ],

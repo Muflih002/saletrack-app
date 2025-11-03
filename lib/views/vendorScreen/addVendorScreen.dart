@@ -28,7 +28,7 @@ class AddVendorScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    InkWell(
+                    GestureDetector(
                       onTap: () {
                         Navigator.pop(context);
                       },
@@ -159,7 +159,7 @@ const SizedBox(height: 12),
 Row(
   children: [
     Expanded(
-      flex: 2,
+      flex: 1,
       child: _buildField(
         context,
         controller: provider.stateCtrl,

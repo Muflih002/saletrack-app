@@ -18,7 +18,46 @@ class PurchaseProvider with ChangeNotifier {
   // ---------- Payment ----------
   String _paymentMethod = 'cash';
   String get paymentMethod => _paymentMethod;
+String _selectedType = 'purchases'; // 'sales' or 'salesreturn'
 
+  String get selectedType => _selectedType;
+ bool get isPurchases => _selectedType == 'purchases';
+  bool get isPurchaseReturns => _selectedType == 'purchaseReturns';
+
+  // Select sales
+  void selectPurchases() {
+    if (_selectedType != 'purchases') {
+      _selectedType = 'purchases';
+      notifyListeners();
+    }
+  }
+  // Select sales return
+  void selectPurchaseReturn() {
+    if (_selectedType != 'purchaseReturns') {
+      _selectedType = 'purchaseReturns';
+      notifyListeners();
+    }
+  }
+
+  // Toggle between sales and sales return
+  void toggle() {
+    _selectedType = _selectedType == 'purchases' ? 'purchaseReturns' : 'purchases';
+    notifyListeners();
+  }
+
+  // Set specific type
+  void setType(String type) {
+    if (type == 'purchases' || type == 'purchaseReturns') {
+      _selectedType = type;
+      notifyListeners();
+    }
+  }
+
+  // Reset to default (sales)
+  void reset() {
+    _selectedType = 'purchases';
+    notifyListeners();
+  }
   double get remainingAmount {
     if (_selectedOrder == null) return 0;
     final paid = double.tryParse(paidAmountCtrl.text) ?? 0;

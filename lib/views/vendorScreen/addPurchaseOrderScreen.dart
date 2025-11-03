@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
@@ -45,43 +46,42 @@ class AddPurchaseOrderScreen extends StatelessWidget {
                       // ---------- VENDOR SECTION ----------
                        Text('Vendor', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold,color: themeProvider.themeTextColor)),
                       const SizedBox(height: 8),
-                      InkWell(
-                        onTap: () async {
-                          final vendor = await showSearch(
-                            context: context,
-                            delegate: VendorSearchDelegate(vendors: vendorCtrl.vendors),
-                          );
-                          if (vendor != null) orderCtrl.setVendor(vendor);
-                        },
-                        child: GlassContainer(padding: EdgeInsets.symmetric(horizontal: 16),borderRadius: 15,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-                            // decoration: BoxDecoration(
-                            //   border: Border.all(color: Colors.grey.shade400),
-                            //   borderRadius: BorderRadius.circular(12),
-                            // ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.business, color: Colors.grey),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    orderCtrl.selectedVendor?.name ?? 'Select vendor...',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: orderCtrl.selectedVendor == null
-                                          ? themeProvider.themeTextColor.withOpacity(0.6)
-                                          : themeProvider.themeTextColor,
-                                    ),
-                                  ),
-                                ),
-                                 Icon(Icons.search,color:themeProvider.themeTextColor),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
+                     InkWell(
+  onTap: () async {
+    final vendor = await Navigator.push<Vendor>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => VendorSearchScreen(vendors: vendorCtrl.vendors),
+      ),
+    );
+    if (vendor != null) orderCtrl.setVendor(vendor);
+  },
+  child: GlassContainer(
+    padding: EdgeInsets.symmetric(horizontal: 16),
+    borderRadius: 15,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+      child: Row(
+        children: [
+          const Icon(Icons.business, color: Colors.grey),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              orderCtrl.selectedVendor?.name ?? 'Select vendor...',
+              style: TextStyle(
+                fontSize: 16,
+                color: orderCtrl.selectedVendor == null
+                    ? themeProvider.themeTextColor.withOpacity(0.6)
+                    : themeProvider.themeTextColor,
+              ),
+            ),
+          ),
+          Icon(Icons.search, color: themeProvider.themeTextColor),
+        ],
+      ),
+    ),
+  ),
+), const SizedBox(height: 16),
                 
                       // ---------- PRODUCT SECTION ----------
                        Text('Add Product', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold,color: themeProvider.themeTextColor)),
@@ -95,10 +95,12 @@ class AddPurchaseOrderScreen extends StatelessWidget {
                           }
                           return InkWell(
                             onTap: () async {
-                              final prod = await showSearch(
-                                context: context,
-                                delegate: ProductSearchDelegate(products: prodCtrl.products),
-                              );
+                              final prod = await Navigator.push<Product>(
+  context,
+  MaterialPageRoute(
+    builder: (context) => ProductSearchScreen(products: prodCtrl.products),
+  ),
+);
                               if (prod != null) orderCtrl.selectProduct(prod);
                             },
                             child: GlassContainer(padding: EdgeInsets.symmetric(horizontal: 16),borderRadius: 15,
@@ -337,6 +339,7 @@ InkWell(onTap:() => orderCtrl.addProduct(context), child: GlassContainer(child: 
                 ),
               ),
               InkWell(onTap: () => orderCtrl.saveOrder(context), child: GlassContainer(margin: EdgeInsets.symmetric(horizontal: 16), child: Center(child: Text('Save Order',style: TextStyle(color: themeProvider.themeTextColor,fontSize: 18),),),))
+          , SizedBox(height: 16,)
             ],
           ),
         ),
@@ -358,223 +361,608 @@ InkWell(onTap:() => orderCtrl.addProduct(context), child: GlassContainer(child: 
   }
 }
 
-class VendorSearchDelegate extends SearchDelegate<Vendor?> {
+class VendorSearchScreen extends StatefulWidget {
   final List<Vendor> vendors;
-  VendorSearchDelegate({required this.vendors});
+  const VendorSearchScreen({Key? key, required this.vendors}) : super(key: key);
 
   @override
-  List<Widget> buildActions(BuildContext context) => [
-        IconButton(icon: const Icon(Icons.clear), onPressed: () => query = ''),
-      ];
-
-  @override
-  Widget buildLeading(BuildContext context) => IconButton(
-        icon: const Icon(Icons.arrow_back),
-        onPressed: () => close(context, null),
-      );
-
-  @override
-  Widget buildResults(BuildContext context) => _buildList(context);
-
-  @override
-  Widget buildSuggestions(BuildContext context) => _buildList(context);
-
-  Widget _buildList(BuildContext context) {
-    final results = vendors.where((v) {
-      final q = query.toLowerCase();
-      return v.name.toLowerCase().contains(q) ||
-          v.phone.contains(q) ||
-          (v.gstNo?.contains(q) ?? false);
-    }).toList();
-
-    if (results.isEmpty) {
-      return const Center(child: Text('No vendors found'));
-    }
-
-    return ListView.builder(
-      itemCount: results.length,
-      itemBuilder: (_, i) {
-        final v = results[i];
-        return ListTile(
-          leading: CircleAvatar(child: Text(v.name[0].toUpperCase())),
-          title: Text(v.name),
-          subtitle: Text('${v.phone} ${v.gstNo ?? ''}'.trim()),
-          onTap: () {close(context, v);},
-        );
-      },
-    );
-  }
+  State<VendorSearchScreen> createState() => _VendorSearchScreenState();
 }
 
-
-class ProductSearchDelegate extends SearchDelegate<Product?> {
-  final List<Product> products;
-
-  ProductSearchDelegate({required this.products});
+class _VendorSearchScreenState extends State<VendorSearchScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  List<Vendor> _filteredVendors = [];
 
   @override
-  String get searchFieldLabel => 'Search products...';
-
-  @override
-  List<Widget> buildActions(BuildContext context) {
-    return [
-      IconButton(
-        icon: const Icon(Icons.clear),
-        onPressed: () {
-          query = '';
-        },
-      ),
-    ];
+  void initState() {
+    super.initState();
+    _filteredVendors = widget.vendors;
   }
 
   @override
-  Widget buildLeading(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.arrow_back),
-      onPressed: () {
-        close(context, null);
-      },
-    );
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _filterVendors(String query) {
+    setState(() {
+      if (query.isEmpty) {
+        _filteredVendors = widget.vendors;
+      } else {
+        final q = query.toLowerCase();
+        _filteredVendors = widget.vendors.where((v) {
+          return v.name.toLowerCase().contains(q) ||
+              v.phone.contains(q) ||
+              (v.gstNo?.contains(q) ?? false);
+        }).toList();
+      }
+    });
   }
 
   @override
-  Widget buildResults(BuildContext context) {
-    return _buildSearchResults();
-  }
+  Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
 
-  @override
-  Widget buildSuggestions(BuildContext context) {
-    return _buildSearchResults();
-  }
-
-  Widget _buildSearchResults() {
-    final filteredProducts = products.where((product) {
-      final searchLower = query.toLowerCase();
-      return product.name.toLowerCase().contains(searchLower) ||
-          product.itemCode.toLowerCase().contains(searchLower) ||
-          product.nameInArabic.toLowerCase().contains(searchLower);
-    }).toList();
-
-    if (filteredProducts.isEmpty) {
-      return Container(color: Colors.grey[50],
-        child: Center(
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: themeProvider.themeGradientBGColor,
+        ),
+        child: SafeArea(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.search_off, size: 64, color: Colors.grey.shade400),
-              const SizedBox(height: 16),
-              Text(
-                'No products found',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey.shade600,
+              // Header
+              GlassContainer(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    InkWell(
+                      onTap: () => Navigator.pop(context),
+                      child: Icon(
+                        Icons.keyboard_arrow_left,
+                        color: themeProvider.themeTextColor,
+                      ),
+                    ),
+                    Text(
+                      'Select Vendor',
+                      style: GoogleFonts.poppins(
+                        color: themeProvider.themeTextColor,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                  ],
                 ),
+              ),
+
+              // Search Bar
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: GlassContainer(
+                  borderRadius: 12,
+                  padding: const EdgeInsets.all(0),
+                  child: TextField(
+                    controller: _searchController,
+                    autofocus: true,
+                    cursorColor: themeProvider.themeTextColor,
+                    style: GoogleFonts.poppins(
+                      color: themeProvider.themeTextColor,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Search by name, phone, or GST...',
+                      hintStyle: GoogleFonts.poppins(
+                        color: themeProvider.themeTextColor.withOpacity(0.5),
+                      ),
+                      prefixIcon: Icon(
+                        LucideIcons.search,
+                        color: themeProvider.themeTextColor,
+                      ),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              color: themeProvider.themeTextColor,
+                              onPressed: () {
+                                _searchController.clear();
+                                _filterVendors('');
+                              },
+                            )
+                          : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    onChanged: _filterVendors,
+                  ),
+                ),
+              ),
+
+              // Results Count
+              if (_searchController.text.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '${_filteredVendors.length} vendor${_filteredVendors.length != 1 ? 's' : ''} found',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: themeProvider.themeTextColor.withOpacity(0.6),
+                      ),
+                    ),
+                  ),
+                ),
+
+              const SizedBox(height: 8),
+
+              // Vendors List
+              Expanded(
+                child: _filteredVendors.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              LucideIcons.searchX,
+                              size: 64,
+                              color: themeProvider.themeTextColor.withOpacity(0.3),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'No vendors found',
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                color: themeProvider.themeTextColor.withOpacity(0.6),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: _filteredVendors.length,
+                        itemBuilder: (context, index) {
+                          final vendor = _filteredVendors[index];
+                          return GestureDetector(
+                            onTap: () => Navigator.pop(context, vendor),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              child: GlassContainer(
+                                borderRadius: 12,
+                                padding: const EdgeInsets.all(16),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 50,
+                                      height: 50,
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Colors.blue.shade400,
+                                            Colors.blue.shade600
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        vendor.name[0].toUpperCase(),
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.white,
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            vendor.name,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                              color: themeProvider.themeTextColor,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                LucideIcons.phone,
+                                                size: 12,
+                                                color: themeProvider.themeTextColor
+                                                    .withOpacity(0.6),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                vendor.phone,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 13,
+                                                  color: themeProvider.themeTextColor
+                                                      .withOpacity(0.7),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          if (vendor.gstNo != null &&
+                                              vendor.gstNo!.isNotEmpty) ...[
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              children: [
+                                                Icon(
+                                                  LucideIcons.fileText,
+                                                  size: 12,
+                                                  color: themeProvider.themeTextColor
+                                                      .withOpacity(0.6),
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  vendor.gstNo!,
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 12,
+                                                    color: themeProvider.themeTextColor
+                                                        .withOpacity(0.6),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.arrow_forward_ios,
+                                      size: 16,
+                                      color: themeProvider.themeTextColor
+                                          .withOpacity(0.4),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
               ),
             ],
           ),
         ),
-      );
-    }
+      ),
+    );
+  }
+}
+class ProductSearchScreen extends StatefulWidget {
+  final List<Product> products;
+  const ProductSearchScreen({Key? key, required this.products}) : super(key: key);
 
-    return Container(color: Colors.grey[50],
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: ListView.separated(separatorBuilder: (context, index) => SizedBox(height: 10,), 
-          itemCount: filteredProducts.length,
-          itemBuilder: (context, index) {
-            final product = filteredProducts[index];
-            return InkWell(
-              onTap: () => close(context, product),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade200),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
+  @override
+  State<ProductSearchScreen> createState() => _ProductSearchScreenState();
+}
+
+class _ProductSearchScreenState extends State<ProductSearchScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  List<Product> _filteredProducts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _filteredProducts = widget.products;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _filterProducts(String query) {
+    setState(() {
+      if (query.isEmpty) {
+        _filteredProducts = widget.products;
+      } else {
+        final searchLower = query.toLowerCase();
+        _filteredProducts = widget.products.where((product) {
+          return product.name.toLowerCase().contains(searchLower) ||
+              product.itemCode.toLowerCase().contains(searchLower) ||
+              product.nameInArabic.toLowerCase().contains(searchLower);
+        }).toList();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: themeProvider.themeGradientBGColor,
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              // Header
+              GlassContainer(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: Colors.blue.shade50,
-                      child: Text(
-                        product.name.isNotEmpty ? product.name[0].toUpperCase() : '?',
-                        style: TextStyle(
-                          color: Colors.blue.shade700,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    InkWell(
+                      onTap: () => Navigator.pop(context),
+                      child: Icon(
+                        Icons.keyboard_arrow_left,
+                        color: themeProvider.themeTextColor,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            product.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Code: ${product.itemCode}',
-                            style: TextStyle(
-                              color: Colors.grey.shade600,
-                              fontSize: 12,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                    Text(
+                      'Select Product',
+                      style: GoogleFonts.poppins(
+                        color: themeProvider.themeTextColor,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '₹${(product.totalAmount ?? 0).toStringAsFixed(2)}',
-                          style: TextStyle(
-                            color: Colors.green.shade700,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.green.shade50,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Add',
-                            style: TextStyle(
-                              color: Colors.green.shade700,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    const SizedBox(width: 20),
                   ],
                 ),
               ),
-            );
-          },
+
+              // Search Bar
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: GlassContainer(
+                  borderRadius: 12,
+                  padding: const EdgeInsets.all(0),
+                  child: TextField(
+                    controller: _searchController,
+                    autofocus: true,
+                    cursorColor: themeProvider.themeTextColor,
+                    style: GoogleFonts.poppins(
+                      color: themeProvider.themeTextColor,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Search by name, code, or arabic name...',
+                      hintStyle: GoogleFonts.poppins(
+                        color: themeProvider.themeTextColor.withOpacity(0.5),
+                      ),
+                      prefixIcon: Icon(
+                        LucideIcons.search,
+                        color: themeProvider.themeTextColor,
+                      ),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              color: themeProvider.themeTextColor,
+                              onPressed: () {
+                                _searchController.clear();
+                                _filterProducts('');
+                              },
+                            )
+                          : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    onChanged: _filterProducts,
+                  ),
+                ),
+              ),
+
+              // Results Count
+              if (_searchController.text.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '${_filteredProducts.length} product${_filteredProducts.length != 1 ? 's' : ''} found',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: themeProvider.themeTextColor.withOpacity(0.6),
+                      ),
+                    ),
+                  ),
+                ),
+
+              const SizedBox(height: 8),
+
+              // Products List
+              Expanded(
+                child: _filteredProducts.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              LucideIcons.searchX,
+                              size: 64,
+                              color: themeProvider.themeTextColor.withOpacity(0.3),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'No products found',
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                color: themeProvider.themeTextColor.withOpacity(0.6),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: _filteredProducts.length,
+                        itemBuilder: (context, index) {
+                          final product = _filteredProducts[index];
+                          return GestureDetector(
+                            onTap: () => Navigator.pop(context, product),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              child: GlassContainer(
+                                borderRadius: 12,
+                                padding: const EdgeInsets.all(16),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 50,
+                                      height: 50,
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Colors.green.shade400,
+                                            Colors.green.shade600
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        product.name.isNotEmpty
+                                            ? product.name[0].toUpperCase()
+                                            : '?',
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.white,
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            product.name,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                              color: themeProvider.themeTextColor,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                LucideIcons.hash,
+                                                size: 12,
+                                                color: themeProvider.themeTextColor
+                                                    .withOpacity(0.6),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                product.itemCode,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 13,
+                                                  color: themeProvider.themeTextColor
+                                                      .withOpacity(0.7),
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                          ),
+                                          if (product.nameInArabic.isNotEmpty) ...[
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              product.nameInArabic,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 12,
+                                                color: themeProvider.themeTextColor
+                                                    .withOpacity(0.6),
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.green.withOpacity(0.2),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                            '${(product.totalAmount ?? 0).toStringAsFixed(2)} SAR',
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.green.shade700,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: [
+                                                Colors.green.shade400,
+                                                Colors.green.shade600
+                                              ],
+                                            ),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                LucideIcons.plus,
+                                                size: 14,
+                                                color: Colors.white,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Add',
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.white,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
