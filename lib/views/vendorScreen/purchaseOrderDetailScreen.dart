@@ -1,12 +1,13 @@
 import 'dart:math';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
-import 'package:saletrack/models/orderModel.dart';
+import 'package:saletrack/models/purchaseModels/orderModel.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 import 'package:saletrack/views/vendorScreen/addPurchaseScreen.dart';
 import 'package:saletrack/views/vendorScreen/editPuchaseOrder.dart';
@@ -27,16 +28,18 @@ class OrderDetailScreen extends StatelessWidget {
           child: Column(
             children: [
               // Header
-              GlassContainer(
+              GlassContainer(padding: EdgeInsets.all(6),
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    InkWell(
+                    GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: Icon(
-                        Icons.keyboard_arrow_left,
-                        color: themeProvider.themeTextColor,
+                      child: GlassContainer(padding: EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.keyboard_arrow_left,
+                          color: themeProvider.themeTextColor,
+                        ),
                       ),
                     ),
                     Expanded(
@@ -50,7 +53,7 @@ class OrderDetailScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 20),
+                    const SizedBox(width: 40),
                   ],
                 ),
               ),
@@ -173,15 +176,18 @@ class OrderDetailScreen extends StatelessWidget {
                         ),
                       ),
 
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
                       // Vendor Information
-                      Text(
-                        'Vendor Information',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: themeProvider.themeTextColor,
+                      Padding(
+                        padding: const EdgeInsets.only(left:  8.0),
+                        child: Text(
+                          'Vendor Information',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: themeProvider.themeTextColor,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -219,15 +225,18 @@ class OrderDetailScreen extends StatelessWidget {
                         ),
                       ),
 
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
                       // Products
-                      Text(
-                        'Products (${order.products.length})',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: themeProvider.themeTextColor,
+                      Padding(
+                        padding: const EdgeInsets.only(left:  8.0),
+                        child: Text(
+                          'Products (${order.products.length})',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: themeProvider.themeTextColor,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -242,15 +251,18 @@ class OrderDetailScreen extends StatelessWidget {
                         );
                       }).toList(),
 
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
                       // Order Summary
-                      Text(
-                        'Order Summary',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: themeProvider.themeTextColor,
+                      Padding(
+                        padding: const EdgeInsets.only(left:  8.0),
+                        child: Text(
+                          'Order Summary',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: themeProvider.themeTextColor,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -304,15 +316,18 @@ class OrderDetailScreen extends StatelessWidget {
                         ),
                       ),
 
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
                       // Added By Information
-                      Text(
-                        'Order Information',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: themeProvider.themeTextColor,
+                      Padding(
+                        padding: const EdgeInsets.only(left:  8.0),
+                        child: Text(
+                          'Order Information',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: themeProvider.themeTextColor,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -340,16 +355,16 @@ class OrderDetailScreen extends StatelessWidget {
                 ),
               ),
 
-              Padding(
+             order.isPurchased==false? Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Row(
                   children: [
                     Expanded(
-                      child: InkWell(
+                      child: GestureDetector(
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
+                            CupertinoPageRoute(
                               builder: (context) =>
                                   EditPurchaseOrderScreen(order: order),
                             ),
@@ -382,7 +397,7 @@ class OrderDetailScreen extends StatelessWidget {
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
+                            CupertinoPageRoute(
                               builder: (context) =>
                                   CreatePurchaseScreen(order: order),
                             ),
@@ -398,7 +413,7 @@ class OrderDetailScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
+              ):SizedBox(),
             ],
           ),
         ),

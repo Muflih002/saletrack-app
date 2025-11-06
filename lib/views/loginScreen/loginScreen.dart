@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:liquid_glass_ui_design/liquid_glass_ui.dart';
@@ -91,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen>
       
       // Navigate to home screen
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => NavBarScreen()),
+        CupertinoPageRoute(builder: (_) => NavBarScreen()),
         (route) => false,
       );
     }

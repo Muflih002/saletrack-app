@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/controllers/vendorController/vendorProvider.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
+import 'package:saletrack/views/vendorScreen/addPurchaseOrderScreen.dart';
 
 class AddVendorScreen extends StatelessWidget {
   const AddVendorScreen({Key? key}) : super(key: key);
@@ -18,12 +19,12 @@ class AddVendorScreen extends StatelessWidget {
       backgroundColor: Colors.transparent,
       //appBar: AppBar(title: const Text('Add Vendor'), centerTitle: true),
       body: Container(
-        decoration: BoxDecoration(gradient: themeProvider.themeGradientBGColor),
+        decoration: BoxDecoration( gradient: themeProvider.themeGradientBGColor),
         child: Column(
           children: [
             SafeArea(
               child: GlassContainer(
-                padding: EdgeInsets.all(16),
+                padding: EdgeInsets.all(6),
                 margin: EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -32,10 +33,12 @@ class AddVendorScreen extends StatelessWidget {
                       onTap: () {
                         Navigator.pop(context);
                       },
-                      child: Icon(
-                        Icons.keyboard_arrow_left,
-                        size: 26,
-                        color: themeProvider.themeTextColor,
+                      child: GlassContainer(padding: EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.keyboard_arrow_left,
+                          size: 26,
+                          color: themeProvider.themeTextColor,
+                        ),
                       ),
                     ),
                     // const SizedBox(width: 8),
@@ -90,7 +93,7 @@ class _AddVendorForm extends StatelessWidget {
                         validator: (v) => v!.trim().isEmpty ? 'Required' : null,
                         inputFormatters: [],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
                       _buildField(
                         context,
@@ -111,7 +114,7 @@ class _AddVendorForm extends StatelessWidget {
                         },
                       ),
 
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       _buildField(
                         context,
                         controller: provider.emailCtrl,
@@ -128,7 +131,7 @@ class _AddVendorForm extends StatelessWidget {
                         },
                         inputFormatters: [],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                      // Replace the address field section with these 5 fields:
 _buildField(
   context,
@@ -185,7 +188,7 @@ Row(
     ),
   ],
 ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       _buildField(
                         context,
                         controller: provider.gstCtrl,
@@ -262,26 +265,24 @@ Row(
                         ),
                       ),
                     ),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => provider.isLoading
-                            ? null
-                            : () => provider.addVendor(context),
-                        child: GlassContainer(
-                          child: Center(
-                            child: Text(
-                              'Go To Order',
-                              style: TextStyle(
-                                color: themeProvider.themeTextColor,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    // SizedBox(width: 10),
+                    // Expanded(
+                    //   child: GestureDetector(
+                    //     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => AddPurchaseOrderScreen(),)),
+                    //     child: GlassContainer(
+                    //       child: Center(
+                    //         child: Text(
+                    //           'Go To Order',
+                    //           style: TextStyle(
+                    //             color: themeProvider.themeTextColor,
+                    //             fontSize: 16,
+                    //             fontWeight: FontWeight.w500,
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),

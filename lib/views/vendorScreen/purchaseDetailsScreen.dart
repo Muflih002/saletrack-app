@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  PurchaseDetailScreen.dart
 // ─────────────────────────────────────────────────────────────────────────────
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -8,7 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/controllers/vendorController/purchasesProvider.dart';
-import 'package:saletrack/models/purchaseModel.dart';
+import 'package:saletrack/models/purchaseModels/purchaseModel.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 import 'package:saletrack/views/vendorScreen/purchaseReturnScreen.dart';
 
@@ -47,18 +48,20 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
           child: Column(
             children: [
               // ───── Header ─────
-              GlassContainer(
+              GlassContainer(padding: EdgeInsets.all(6),
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Row(
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    InkWell(
+                    GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: Icon(
-                        Icons.keyboard_arrow_left,
-                        color: theme.themeTextColor,
+                      child: GlassContainer(padding: EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.keyboard_arrow_left,
+                          color: theme.themeTextColor,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    // const SizedBox(width: 12),
                     Text(
                       'Purchase Details',
                       style: GoogleFonts.poppins(
@@ -67,6 +70,9 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+
+
+                    SizedBox(width: 40,)
                   ],
                 ),
               ),
@@ -331,7 +337,7 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    CupertinoPageRoute(
                       builder: (context) =>
                           PurchaseReturnScreen(purchase: widget.purchase),
                     ),

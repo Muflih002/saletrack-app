@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:saletrack/models/orderModel.dart';
+import 'package:saletrack/models/customersModels/orderModel.dart';
 import 'package:saletrack/views/productScreen/productScreen.dart';
 
-class EditPurchaseOrderProvider with ChangeNotifier {
+class EditSaleOrderProvider with ChangeNotifier {
   // ---------- Controllers ----------
   final TextEditingController productNameCtrl = TextEditingController();
   final TextEditingController productArabicCtrl = TextEditingController();
@@ -15,15 +15,15 @@ class EditPurchaseOrderProvider with ChangeNotifier {
 
   // ---------- Order Data ----------
   String _orderId = '';
-  String _vendorId = '';
-  String _vendorName = '';
-  String _vendorPhone = '';
-  String _vendorGst = '';
-  String _vendorRoad = '';
-  String _vendorCity = '';
-  String _vendorDistrict = '';
-  String _vendorState = '';
-  String _vendorPin = '';
+  String _customerId = '';
+  String _customerName = '';
+  String _customerPhone = '';
+  String _customerGst = '';
+  String _customerRoad = '';
+  String _customerCity = '';
+  String _customerDistrict = '';
+  String _customerState = '';
+  String _customerPin = '';
   String _invoiceNumber = '';
   DateTime _orderDate = DateTime.now();
   String _addedById = '';
@@ -33,8 +33,8 @@ class EditPurchaseOrderProvider with ChangeNotifier {
 
   // Getters
   String get orderId => _orderId;
-  String get vendorName => _vendorName;
-  String get vendorPhone => _vendorPhone;
+  String get customerName => _customerName;
+  String get customerPhone => _customerPhone;
 
   // ---------- Product Selection ----------
   String selectedProductId = '';
@@ -59,15 +59,15 @@ class EditPurchaseOrderProvider with ChangeNotifier {
   // ---------- Load Order ----------
   void loadOrder(OrderModel order) {
     _orderId = order.id;
-    _vendorId = order.vendorId;
-    _vendorName = order.vendorName;
-    _vendorPhone = order.vendorPhone;
-    _vendorGst = order.vendorGst;
-    _vendorRoad = order.vendorRoad;
-    _vendorCity = order.vendorCity;
-    _vendorDistrict = order.vendorDistrict;
-    _vendorState = order.vendorState;
-    _vendorPin = order.vendorPin;
+    _customerId = order.customerId;
+    _customerName = order.customerName;
+    _customerPhone = order.customerPhone;
+    _customerGst = order.customerGst;
+    _customerRoad = order.customerRoad;
+    _customerCity = order.customerCity;
+    _customerDistrict = order.customerDistrict;
+    _customerState = order.customerState;
+    _customerPin = order.customerPin;
     _invoiceNumber = order.invoiceNumber;
     _orderDate = order.orderDate;
     _addedById = order.addedById;
@@ -188,7 +188,7 @@ class EditPurchaseOrderProvider with ChangeNotifier {
     try {
       // Get the original order to calculate stock differences
       final originalOrderDoc = await _firestore
-          .collection('ORDERS')
+          .collection('SALE_ORDERS')
           .doc(_orderId)
           .get();
 
@@ -244,15 +244,15 @@ class EditPurchaseOrderProvider with ChangeNotifier {
       // Update Order document
       final updatedOrder = OrderModel(
         id: _orderId,
-        vendorId: _vendorId,
-        vendorName: _vendorName,
-        vendorPhone: _vendorPhone,
-        vendorGst: _vendorGst,
-        vendorRoad: _vendorRoad,
-        vendorCity: _vendorCity,
-        vendorDistrict: _vendorDistrict,
-        vendorState: _vendorState,
-        vendorPin: _vendorPin,
+        customerId: _customerId,
+        customerName: _customerName,
+        customerPhone: _customerPhone,
+        customerGst: _customerGst,
+        customerRoad: _customerRoad,
+        customerCity: _customerCity,
+        customerDistrict: _customerDistrict,
+        customerState: _customerState,
+        customerPin: _customerPin,
         products: List.from(_products),
         orderDate: _orderDate,
         totalAmount: _totalAmount,
@@ -263,11 +263,11 @@ class EditPurchaseOrderProvider with ChangeNotifier {
         addedByPhone: _addedByPhone,
         invoiceNumber: _invoiceNumber,
         orderLocation: _orderLocation,
-        isPurchased: false,
+        isSaled: false,
       );
 
       batch.update(
-        _firestore.collection('ORDERS').doc(_orderId),
+        _firestore.collection('SALE_ORDERS').doc(_orderId),
         updatedOrder.toJson(),
       );
 

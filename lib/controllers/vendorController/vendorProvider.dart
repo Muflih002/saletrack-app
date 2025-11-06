@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:saletrack/models/vendorModel.dart';
+import 'package:saletrack/models/purchaseModels/vendorModel.dart';
 
 class VendorProvider extends ChangeNotifier {
   // Controllers

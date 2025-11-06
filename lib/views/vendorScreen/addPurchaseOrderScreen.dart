@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,10 +7,9 @@ import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/controllers/vendorController/purchaseOrderProvider.dart';
 import 'package:saletrack/controllers/vendorController/vendorProvider.dart';
-import 'package:saletrack/models/vendorModel.dart';
+import 'package:saletrack/models/purchaseModels/vendorModel.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 import 'package:saletrack/views/productScreen/productScreen.dart';
-
 
 class AddPurchaseOrderScreen extends StatelessWidget {
   const AddPurchaseOrderScreen({super.key});
@@ -19,9 +19,10 @@ class AddPurchaseOrderScreen extends StatelessWidget {
     final orderCtrl = Provider.of<AddPurchaseOrderProvider>(context);
     final vendorCtrl = Provider.of<VendorProvider>(context);
     final productCtrl = Provider.of<ProductProvider>(context);
-    final themeProvider=Provider.of<ThemeProvider>(context);
+    final themeProvider = Provider.of<ThemeProvider>(context);
 
-    return Scaffold(backgroundColor: Colors.transparent,
+    return Scaffold(
+      backgroundColor: Colors.transparent,
       // appBar: AppBar(
       //   title: const Text('Create Purchase Order'),
       //   actions: [
@@ -33,10 +34,38 @@ class AddPurchaseOrderScreen extends StatelessWidget {
       //     ),
       //   ],
       // ),
-      body: Container( decoration: BoxDecoration( gradient: themeProvider.themeGradientBGColor),
+      body: Container(
+        decoration: BoxDecoration(gradient: themeProvider.themeGradientBGColor),
         child: SafeArea(
           child: Column(
-            children: [GlassContainer(margin: EdgeInsets.symmetric(horizontal:  16), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [InkWell(onTap: (){Navigator.pop(context);}, child: Icon(Icons.keyboard_arrow_left,color: themeProvider.themeTextColor,)),Text("Create Purchase Order",style: TextStyle(color: themeProvider.themeTextColor,fontSize: 18),),SizedBox(width: 20,)],),),
+            children: [
+              GlassContainer(
+                margin: EdgeInsets.symmetric(horizontal: 16),padding: EdgeInsets.all(6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
+                      child: GlassContainer(padding: EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.keyboard_arrow_left,
+                          color: themeProvider.themeTextColor,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      "Create Purchase Order",
+                      style: TextStyle(
+                        color: themeProvider.themeTextColor,
+                        fontSize: 18,
+                      ),
+                    ),
+                    SizedBox(width: 40),
+                  ],
+                ),
+              ),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
@@ -44,75 +73,121 @@ class AddPurchaseOrderScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // ---------- VENDOR SECTION ----------
-                       Text('Vendor', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold,color: themeProvider.themeTextColor)),
+                      Padding(
+                        padding: const EdgeInsets.only(left:8.0),
+                        child: Text(
+                          'Vendor',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: themeProvider.themeTextColor,
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 8),
-                     InkWell(
-  onTap: () async {
-    final vendor = await Navigator.push<Vendor>(
-      context,
-      MaterialPageRoute(
-        builder: (context) => VendorSearchScreen(vendors: vendorCtrl.vendors),
-      ),
-    );
-    if (vendor != null) orderCtrl.setVendor(vendor);
-  },
-  child: GlassContainer(
-    padding: EdgeInsets.symmetric(horizontal: 16),
-    borderRadius: 15,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-      child: Row(
-        children: [
-          const Icon(Icons.business, color: Colors.grey),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              orderCtrl.selectedVendor?.name ?? 'Select vendor...',
-              style: TextStyle(
-                fontSize: 16,
-                color: orderCtrl.selectedVendor == null
-                    ? themeProvider.themeTextColor.withOpacity(0.6)
-                    : themeProvider.themeTextColor,
-              ),
-            ),
-          ),
-          Icon(Icons.search, color: themeProvider.themeTextColor),
-        ],
-      ),
-    ),
-  ),
-), const SizedBox(height: 16),
-                
+                      InkWell(
+                        onTap: () async {
+                          final vendor = await Navigator.push<Vendor>(
+                            context,
+                            CupertinoPageRoute(
+                              builder: (context) => VendorSearchScreen(
+                                vendors: vendorCtrl.vendors,
+                              ),
+                            ),
+                          );
+                          if (vendor != null) orderCtrl.setVendor(vendor);
+                        },
+                        child: GlassContainer(
+                          padding: EdgeInsets.symmetric(horizontal: 16),
+                          borderRadius: 15,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 16,
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.business, color: Colors.grey),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    orderCtrl.selectedVendor?.name ??
+                                        'Select vendor...',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: orderCtrl.selectedVendor == null
+                                          ? themeProvider.themeTextColor
+                                                .withOpacity(0.6)
+                                          : themeProvider.themeTextColor,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.search,
+                                  color: themeProvider.themeTextColor,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
                       // ---------- PRODUCT SECTION ----------
-                       Text('Add Product', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold,color: themeProvider.themeTextColor)),
+                      Padding(
+                        padding: const EdgeInsets.only(left:  8.0),
+                        child: Text(
+                          'Add Product',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: themeProvider.themeTextColor,
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 8),
-                
+
                       // Product selector
                       Consumer<ProductProvider>(
                         builder: (_, prodCtrl, __) {
                           if (prodCtrl.products.isEmpty) {
-                            return  Text('No products. Add them first.',style: TextStyle(color:themeProvider.themeTextColor),);
+                            return Text(
+                              'No products. Add them first.',
+                              style: TextStyle(
+                                color: themeProvider.themeTextColor,
+                              ),
+                            );
                           }
                           return InkWell(
                             onTap: () async {
                               final prod = await Navigator.push<Product>(
-  context,
-  MaterialPageRoute(
-    builder: (context) => ProductSearchScreen(products: prodCtrl.products),
-  ),
-);
+                                context,
+                                CupertinoPageRoute(
+                                  builder: (context) => ProductSearchScreen(
+                                    products: prodCtrl.products,
+                                  ),
+                                ),
+                              );
                               if (prod != null) orderCtrl.selectProduct(prod);
                             },
-                            child: GlassContainer(padding: EdgeInsets.symmetric(horizontal: 16),borderRadius: 15,
+                            child: GlassContainer(
+                              padding: EdgeInsets.symmetric(horizontal: 16),
+                              borderRadius: 15,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 16,
+                                ),
                                 // decoration: BoxDecoration(
                                 //   border: Border.all(color: Colors.grey.shade400),
                                 //   borderRadius: BorderRadius.circular(12),
                                 // ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.inventory, color: Colors.grey),
+                                    const Icon(
+                                      Icons.inventory,
+                                      color: Colors.grey,
+                                    ),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Text(
@@ -121,13 +196,21 @@ class AddPurchaseOrderScreen extends StatelessWidget {
                                             : orderCtrl.productNameCtrl.text,
                                         style: TextStyle(
                                           fontSize: 16,
-                                          color: orderCtrl.productNameCtrl.text.isEmpty
-                                              ? themeProvider.themeTextColor.withOpacity(0.6)
+                                          color:
+                                              orderCtrl
+                                                  .productNameCtrl
+                                                  .text
+                                                  .isEmpty
+                                              ? themeProvider.themeTextColor
+                                                    .withOpacity(0.6)
                                               : themeProvider.themeTextColor,
                                         ),
                                       ),
                                     ),
-                                     Icon(Icons.search,color: themeProvider.themeTextColor,),
+                                    Icon(
+                                      Icons.search,
+                                      color: themeProvider.themeTextColor,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -136,33 +219,67 @@ class AddPurchaseOrderScreen extends StatelessWidget {
                         },
                       ),
                       const SizedBox(height: 12),
-                
+
                       // Item code (read-only)
                       Row(
                         children: [
                           Expanded(
-                            child: GlassContainer(padding: EdgeInsets.all(0),borderRadius: 15,
-                              child: TextFormField(style: TextStyle(color: themeProvider.themeTextColor),cursorColor: themeProvider.themeTextColor,
+                            child: GlassContainer(
+                              padding: EdgeInsets.all(0),
+                              borderRadius: 15,
+                              child: TextFormField(
+                                style: TextStyle(
+                                  color: themeProvider.themeTextColor,
+                                ),
+                                cursorColor: themeProvider.themeTextColor,
                                 controller: orderCtrl.itemCodeCtrl,
                                 readOnly: true,
-                                decoration:  InputDecoration(
-                                  hintText: 'Item Code',hintStyle: TextStyle(color: themeProvider.themeTextColor),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12),),borderSide: BorderSide.none),
-                                  prefixIcon: Icon(LucideIcons.code,color: themeProvider.themeTextColor,),
+                                decoration: InputDecoration(
+                                  hintText: 'Item Code',
+                                  hintStyle: TextStyle(
+                                    color: themeProvider.themeTextColor,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(12),
+                                    ),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  prefixIcon: Icon(
+                                    LucideIcons.code,
+                                    color: themeProvider.themeTextColor,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),SizedBox(width: 12,),
+                          ),
+                          SizedBox(width: 12),
                           Expanded(
-                            child: GlassContainer(padding: EdgeInsets.all(0),borderRadius: 15,
-                              child: TextFormField(style:TextStyle(color: themeProvider.themeTextColor),cursorColor: themeProvider.themeTextColor,
+                            child: GlassContainer(
+                              padding: EdgeInsets.all(0),
+                              borderRadius: 15,
+                              child: TextFormField(
+                                style: TextStyle(
+                                  color: themeProvider.themeTextColor,
+                                ),
+                                cursorColor: themeProvider.themeTextColor,
                                 controller: orderCtrl.priceCtrl,
                                 readOnly: true,
-                                decoration:  InputDecoration(
+                                decoration: InputDecoration(
                                   hintText: 'Price (SAR)',
-                                  hintStyle: TextStyle(color: themeProvider.themeTextColor),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)),borderSide: BorderSide.none),
-                                  prefixIcon: Icon(LucideIcons.saudiRiyal,color: themeProvider.themeTextColor,),
+                                  hintStyle: TextStyle(
+                                    color: themeProvider.themeTextColor,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(12),
+                                    ),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  prefixIcon: Icon(
+                                    LucideIcons.saudiRiyal,
+                                    color: themeProvider.themeTextColor,
+                                  ),
                                 ),
                               ),
                             ),
@@ -170,11 +287,11 @@ class AddPurchaseOrderScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 12),
-                
+
                       // Price & GST Row
                       // Row(
                       //   children: [
-                          
+
                       //     // const SizedBox(width: 12),
                       //     // Expanded(
                       //     //   child: TextFormField(
@@ -190,20 +307,36 @@ class AddPurchaseOrderScreen extends StatelessWidget {
                       //   ],
                       // ),
                       // const SizedBox(height: 12),
-                
+
                       // Quantity & Total
                       Row(
                         children: [
                           Expanded(
-                            child: GlassContainer(padding: EdgeInsets.all(0),borderRadius: 15,
-                              child: TextFormField(style: TextStyle(color: themeProvider.themeTextColor),cursorColor: themeProvider.themeTextColor,
+                            child: GlassContainer(
+                              padding: EdgeInsets.all(0),
+                              borderRadius: 15,
+                              child: TextFormField(
+                                style: TextStyle(
+                                  color: themeProvider.themeTextColor,
+                                ),
+                                cursorColor: themeProvider.themeTextColor,
                                 controller: orderCtrl.quantityCtrl,
                                 keyboardType: TextInputType.number,
-                                decoration:  InputDecoration(
+                                decoration: InputDecoration(
                                   hintText: 'Quantity',
-                                  hintStyle: TextStyle(color: themeProvider.themeTextColor),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)),borderSide: BorderSide.none),
-                                  prefixIcon: Icon(Icons.numbers,color: themeProvider.themeTextColor,),
+                                  hintStyle: TextStyle(
+                                    color: themeProvider.themeTextColor,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(12),
+                                    ),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  prefixIcon: Icon(
+                                    Icons.numbers,
+                                    color: themeProvider.themeTextColor,
+                                  ),
                                 ),
                                 onChanged: (_) {
                                   orderCtrl.calculateTotals();
@@ -214,15 +347,30 @@ class AddPurchaseOrderScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: GlassContainer(padding: EdgeInsets.all(0),borderRadius: 15,
-                              child: TextFormField(style: TextStyle(color: themeProvider.themeTextColor),
+                            child: GlassContainer(
+                              padding: EdgeInsets.all(0),
+                              borderRadius: 15,
+                              child: TextFormField(
+                                style: TextStyle(
+                                  color: themeProvider.themeTextColor,
+                                ),
                                 controller: orderCtrl.totalPriceCtrl,
                                 readOnly: true,
-                                decoration:  InputDecoration(
+                                decoration: InputDecoration(
                                   hintText: 'Total (SAR)',
-                                  hintStyle: TextStyle(color: themeProvider.themeTextColor),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)),borderSide: BorderSide.none),
-                                  prefixIcon: Icon(Icons.calculate,color: themeProvider.themeTextColor,),
+                                  hintStyle: TextStyle(
+                                    color: themeProvider.themeTextColor,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(12),
+                                    ),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  prefixIcon: Icon(
+                                    Icons.calculate,
+                                    color: themeProvider.themeTextColor,
+                                  ),
                                 ),
                               ),
                             ),
@@ -230,11 +378,29 @@ class AddPurchaseOrderScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 16),
-                
+
                       // Add button
-
-InkWell(onTap:() => orderCtrl.addProduct(context), child: GlassContainer(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add_shopping_cart,color: themeProvider.themeTextColor,),SizedBox(width: 5,), Text('Add Product',style: TextStyle(color: themeProvider.themeTextColor),),],),)),
-
+                      InkWell(
+                        onTap: () => orderCtrl.addProduct(context),
+                        child: GlassContainer(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.add_shopping_cart,
+                                color: themeProvider.themeTextColor,
+                              ),
+                              SizedBox(width: 5),
+                              Text(
+                                'Add Product',
+                                style: TextStyle(
+                                  color: themeProvider.themeTextColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
 
                       // SizedBox(
                       //   width: double.infinity,
@@ -245,90 +411,125 @@ InkWell(onTap:() => orderCtrl.addProduct(context), child: GlassContainer(child: 
                       //   ),
                       // ),
                       const SizedBox(height: 16),
-                
+
                       // ---------- ADDED PRODUCTS ----------
                       if (orderCtrl.products.isNotEmpty) ...[
-                         Text('Products in Order', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold,color: themeProvider.themeTextColor)),
+                        Text(
+                          'Products in Order',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: themeProvider.themeTextColor,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: orderCtrl.products.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
                           itemBuilder: (ctx, i) {
                             final p = orderCtrl.products[i];
-                            return GlassContainer(padding: EdgeInsets.all(0),borderRadius: 15,
+                            return GlassContainer(
+                              padding: EdgeInsets.all(0),
+                              borderRadius: 15,
                               child: Container(
-                                                margin: const EdgeInsets.only(bottom: 8),
-                                                decoration: BoxDecoration(
-                                                  // color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(8),
-                                              //     boxShadow: [
-                                              // BoxShadow(
-                                              //   color: Colors.grey.withOpacity(0.2),
-                                              //   spreadRadius: 1,
-                                              //   blurRadius: 3,
-                                              //   offset: const Offset(0, 1),
-                                              // ),
-                                              //     ],
-                                                ),
-                                                child: Padding(
-                                                  padding: const EdgeInsets.all(12),
-                                                  child: Row(
-                                              children: [
-                                                // Leading CircleAvatar
-                                                GlassContainer(
-                                                  child: Text('${i + 1}',style: TextStyle(color: themeProvider.themeTextColor),),
-                                                ),
-                                                const SizedBox(width: 12),
-                                                
-                                                // Title and Subtitle
-                                                Expanded(
-                                                  child: Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    children: [
-                                                      Text(
-                                                        p['productName'] ?? '',
-                                                        style:  TextStyle(color: themeProvider.themeTextColor,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 4),
-                                                      Text(
-                                                        'Qty: ${p['quantity']}  •  Price: ${p['price']} SAR   \nTotal: ${p['lineGrand']} SAR',
-                                                        style: TextStyle(
-                              fontSize: 14,
-                              color: themeProvider.themeTextColor.withOpacity(0.7),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                
-                                                // Trailing IconButton
-                                                IconButton(
-                                                  icon: const Icon(Icons.delete_outline_outlined, color: Colors.red),
-                                                  onPressed: () => orderCtrl.removeProduct(i),
-                                                ),
-                                              ],
-                                                  ),
-                                                ),
+                                margin: const EdgeInsets.only(bottom: 8),
+                                decoration: BoxDecoration(
+                                  // color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  //     boxShadow: [
+                                  // BoxShadow(
+                                  //   color: Colors.grey.withOpacity(0.2),
+                                  //   spreadRadius: 1,
+                                  //   blurRadius: 3,
+                                  //   offset: const Offset(0, 1),
+                                  // ),
+                                  //     ],
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Row(
+                                    children: [
+                                      // Leading CircleAvatar
+                                      GlassContainer(
+                                        child: Text(
+                                          '${i + 1}',
+                                          style: TextStyle(
+                                            color: themeProvider.themeTextColor,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+
+                                      // Title and Subtitle
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              p['productName'] ?? '',
+                                              style: TextStyle(
+                                                color: themeProvider
+                                                    .themeTextColor,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
                                               ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              'Qty: ${p['quantity']}  •  Price: ${p['price']} SAR   \nTotal: ${p['lineGrand']} SAR',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: themeProvider
+                                                    .themeTextColor
+                                                    .withOpacity(0.7),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+
+                                      // Trailing IconButton
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.delete_outline_outlined,
+                                          color: Colors.red,
+                                        ),
+                                        onPressed: () =>
+                                            orderCtrl.removeProduct(i),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             );
                           },
                         ),
                         const SizedBox(height: 16),
                         // Totals
-                        GlassContainer(borderRadius: 15,padding: EdgeInsets.all(0),
+                        GlassContainer(
+                          borderRadius: 15,
+                          padding: EdgeInsets.all(0),
                           child: Padding(
                             padding: const EdgeInsets.all(16),
                             child: Column(
                               children: [
-                                _totalRow(context, 'Subtotal', orderCtrl.totalAmount),
+                                _totalRow(
+                                  context,
+                                  'Subtotal',
+                                  orderCtrl.totalAmount,
+                                ),
                                 _totalRow(context, 'GST', orderCtrl.totalGst),
                                 const Divider(),
-                                _totalRow(context,'Grand Total', orderCtrl.grandTotal, isBold: true),
+                                _totalRow(
+                                  context,
+                                  'Grand Total',
+                                  orderCtrl.grandTotal,
+                                  isBold: true,
+                                ),
                               ],
                             ),
                           ),
@@ -338,8 +539,22 @@ InkWell(onTap:() => orderCtrl.addProduct(context), child: GlassContainer(child: 
                   ),
                 ),
               ),
-              InkWell(onTap: () => orderCtrl.saveOrder(context), child: GlassContainer(margin: EdgeInsets.symmetric(horizontal: 16), child: Center(child: Text('Save Order',style: TextStyle(color: themeProvider.themeTextColor,fontSize: 18),),),))
-          , SizedBox(height: 16,)
+              InkWell(
+                onTap: () => orderCtrl.saveOrder(context),
+                child: GlassContainer(
+                  margin: EdgeInsets.symmetric(horizontal: 16),
+                  child: Center(
+                    child: Text(
+                      'Save Order',
+                      style: TextStyle(
+                        color: themeProvider.themeTextColor,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16),
             ],
           ),
         ),
@@ -347,14 +562,29 @@ InkWell(onTap:() => orderCtrl.addProduct(context), child: GlassContainer(child: 
     );
   }
 
-  Widget _totalRow(BuildContext context, String label, double amount, {bool isBold = false}) {final themeProvider=Provider.of<ThemeProvider>(context);
+  Widget _totalRow(
+    BuildContext context,
+    String label,
+    double amount, {
+    bool isBold = false,
+  }) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal,color: themeProvider.themeTextColor)),
+        Text(
+          label,
+          style: TextStyle(
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            color: themeProvider.themeTextColor,
+          ),
+        ),
         Text(
           'SAR ${amount.toStringAsFixed(2)}',
-          style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal,color: themeProvider.themeTextColor),
+          style: TextStyle(
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            color: themeProvider.themeTextColor,
+          ),
         ),
       ],
     );
@@ -407,9 +637,7 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: themeProvider.themeGradientBGColor,
-        ),
+        decoration: BoxDecoration(gradient: themeProvider.themeGradientBGColor),
         child: SafeArea(
           child: Column(
             children: [
@@ -441,7 +669,10 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
 
               // Search Bar
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: GlassContainer(
                   borderRadius: 12,
                   padding: const EdgeInsets.all(0),
@@ -509,14 +740,18 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
                             Icon(
                               LucideIcons.searchX,
                               size: 64,
-                              color: themeProvider.themeTextColor.withOpacity(0.3),
+                              color: themeProvider.themeTextColor.withOpacity(
+                                0.3,
+                              ),
                             ),
                             const SizedBox(height: 16),
                             Text(
                               'No vendors found',
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
-                                color: themeProvider.themeTextColor.withOpacity(0.6),
+                                color: themeProvider.themeTextColor.withOpacity(
+                                  0.6,
+                                ),
                               ),
                             ),
                           ],
@@ -543,7 +778,7 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
                                         gradient: LinearGradient(
                                           colors: [
                                             Colors.blue.shade400,
-                                            Colors.blue.shade600
+                                            Colors.blue.shade600,
                                           ],
                                           begin: Alignment.topLeft,
                                           end: Alignment.bottomRight,
@@ -563,14 +798,16 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
                                     const SizedBox(width: 16),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             vendor.name,
                                             style: GoogleFonts.poppins(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w600,
-                                              color: themeProvider.themeTextColor,
+                                              color:
+                                                  themeProvider.themeTextColor,
                                             ),
                                           ),
                                           const SizedBox(height: 4),
@@ -579,7 +816,8 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
                                               Icon(
                                                 LucideIcons.phone,
                                                 size: 12,
-                                                color: themeProvider.themeTextColor
+                                                color: themeProvider
+                                                    .themeTextColor
                                                     .withOpacity(0.6),
                                               ),
                                               const SizedBox(width: 4),
@@ -587,7 +825,8 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
                                                 vendor.phone,
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 13,
-                                                  color: themeProvider.themeTextColor
+                                                  color: themeProvider
+                                                      .themeTextColor
                                                       .withOpacity(0.7),
                                                 ),
                                               ),
@@ -601,7 +840,8 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
                                                 Icon(
                                                   LucideIcons.fileText,
                                                   size: 12,
-                                                  color: themeProvider.themeTextColor
+                                                  color: themeProvider
+                                                      .themeTextColor
                                                       .withOpacity(0.6),
                                                 ),
                                                 const SizedBox(width: 4),
@@ -609,7 +849,8 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
                                                   vendor.gstNo!,
                                                   style: GoogleFonts.poppins(
                                                     fontSize: 12,
-                                                    color: themeProvider.themeTextColor
+                                                    color: themeProvider
+                                                        .themeTextColor
                                                         .withOpacity(0.6),
                                                   ),
                                                 ),
@@ -640,9 +881,11 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
     );
   }
 }
+
 class ProductSearchScreen extends StatefulWidget {
   final List<Product> products;
-  const ProductSearchScreen({Key? key, required this.products}) : super(key: key);
+  const ProductSearchScreen({Key? key, required this.products})
+    : super(key: key);
 
   @override
   State<ProductSearchScreen> createState() => _ProductSearchScreenState();
@@ -686,9 +929,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: themeProvider.themeGradientBGColor,
-        ),
+        decoration: BoxDecoration(gradient: themeProvider.themeGradientBGColor),
         child: SafeArea(
           child: Column(
             children: [
@@ -720,7 +961,10 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
 
               // Search Bar
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: GlassContainer(
                   borderRadius: 12,
                   padding: const EdgeInsets.all(0),
@@ -788,14 +1032,18 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                             Icon(
                               LucideIcons.searchX,
                               size: 64,
-                              color: themeProvider.themeTextColor.withOpacity(0.3),
+                              color: themeProvider.themeTextColor.withOpacity(
+                                0.3,
+                              ),
                             ),
                             const SizedBox(height: 16),
                             Text(
                               'No products found',
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
-                                color: themeProvider.themeTextColor.withOpacity(0.6),
+                                color: themeProvider.themeTextColor.withOpacity(
+                                  0.6,
+                                ),
                               ),
                             ),
                           ],
@@ -822,7 +1070,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                                         gradient: LinearGradient(
                                           colors: [
                                             Colors.green.shade400,
-                                            Colors.green.shade600
+                                            Colors.green.shade600,
                                           ],
                                           begin: Alignment.topLeft,
                                           end: Alignment.bottomRight,
@@ -844,14 +1092,16 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                                     const SizedBox(width: 16),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             product.name,
                                             style: GoogleFonts.poppins(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w600,
-                                              color: themeProvider.themeTextColor,
+                                              color:
+                                                  themeProvider.themeTextColor,
                                             ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -862,7 +1112,8 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                                               Icon(
                                                 LucideIcons.hash,
                                                 size: 12,
-                                                color: themeProvider.themeTextColor
+                                                color: themeProvider
+                                                    .themeTextColor
                                                     .withOpacity(0.6),
                                               ),
                                               const SizedBox(width: 4),
@@ -870,7 +1121,8 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                                                 product.itemCode,
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 13,
-                                                  color: themeProvider.themeTextColor
+                                                  color: themeProvider
+                                                      .themeTextColor
                                                       .withOpacity(0.7),
                                                 ),
                                                 maxLines: 1,
@@ -878,13 +1130,16 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                                               ),
                                             ],
                                           ),
-                                          if (product.nameInArabic.isNotEmpty) ...[
+                                          if (product
+                                              .nameInArabic
+                                              .isNotEmpty) ...[
                                             const SizedBox(height: 4),
                                             Text(
                                               product.nameInArabic,
                                               style: GoogleFonts.poppins(
                                                 fontSize: 12,
-                                                color: themeProvider.themeTextColor
+                                                color: themeProvider
+                                                    .themeTextColor
                                                     .withOpacity(0.6),
                                               ),
                                               maxLines: 1,
@@ -896,7 +1151,8 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                                     ),
                                     const SizedBox(width: 12),
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
                                       children: [
                                         Container(
                                           padding: const EdgeInsets.symmetric(
@@ -904,8 +1160,12 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                                             vertical: 6,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.green.withOpacity(0.2),
-                                            borderRadius: BorderRadius.circular(8),
+                                            color: Colors.green.withOpacity(
+                                              0.2,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                           ),
                                           child: Text(
                                             '${(product.totalAmount ?? 0).toStringAsFixed(2)} SAR',
@@ -926,10 +1186,12 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                                             gradient: LinearGradient(
                                               colors: [
                                                 Colors.green.shade400,
-                                                Colors.green.shade600
+                                                Colors.green.shade600,
                                               ],
                                             ),
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                           ),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,

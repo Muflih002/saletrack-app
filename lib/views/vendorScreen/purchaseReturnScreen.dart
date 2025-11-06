@@ -5,7 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/controllers/vendorController/purchaseReturnProvider.dart';
-import 'package:saletrack/models/purchaseModel.dart';
+import 'package:saletrack/models/purchaseModels/purchaseModel.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class PurchaseReturnScreen extends StatefulWidget {
@@ -41,16 +41,18 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
           child: Column(
             children: [
               // Header
-              GlassContainer(
+              GlassContainer(padding: EdgeInsets.all(6),
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     InkWell(
                       onTap: () => Navigator.pop(context),
-                      child: Icon(
-                        Icons.keyboard_arrow_left,
-                        color: themeProvider.themeTextColor,
+                      child: GlassContainer(padding: EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.keyboard_arrow_left,
+                          color: themeProvider.themeTextColor,
+                        ),
                       ),
                     ),
                     Text(
@@ -61,7 +63,7 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(width: 20),
+                    const SizedBox(width: 40),
                   ],
                 ),
               ),

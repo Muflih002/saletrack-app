@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
@@ -22,7 +23,7 @@ class _SplashScreenState extends State<SplashScreen> {
     // Navigate to next screen after delay, but guard with mounted
     _timer = Timer(const Duration(seconds: 10), () {
       if (!mounted) return;
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => NavBarScreen(),));
+      Navigator.pushReplacement(context, CupertinoPageRoute(builder: (context) => NavBarScreen(),));
     });
   }
 

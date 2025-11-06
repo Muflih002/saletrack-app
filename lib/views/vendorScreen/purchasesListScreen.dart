@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -7,7 +8,7 @@ import 'package:saletrack/controllers/languageProvider/laguageProvider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/controllers/vendorController/purchasesProvider.dart';
 import 'package:saletrack/controllers/vendorController/vendorProvider.dart';
-import 'package:saletrack/models/purchaseModel.dart';
+import 'package:saletrack/models/purchaseModels/purchaseModel.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 import 'package:saletrack/views/productScreen/productScreen.dart';
 import 'package:saletrack/views/vendorScreen/addPurchaseScreen.dart';
@@ -51,15 +52,17 @@ class _PurchasesListScreenState extends State<PurchasesListScreen> {
             children: [
               // Header
               GlassContainer(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),padding: EdgeInsets.all(6),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    InkWell(
+                    GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: Icon(
-                        Icons.keyboard_arrow_left,
-                        color: themeProvider.themeTextColor,
+                      child: GlassContainer(padding: EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.keyboard_arrow_left,
+                          color: themeProvider.themeTextColor,
+                        ),
                       ),
                     ),
                     
@@ -72,7 +75,7 @@ class _PurchasesListScreenState extends State<PurchasesListScreen> {
                       ),
                     ),
                     
-                    const SizedBox(width: 20),
+                    const SizedBox(width: 40),
                   ],
                 ),
               ),
@@ -458,7 +461,7 @@ class _PurchaseTile extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
+          CupertinoPageRoute(
             builder: (context) => PurchaseDetailScreen(purchase: purchase),
           ),
         );

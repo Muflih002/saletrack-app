@@ -3,9 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
-import 'package:saletrack/controllers/vendorController/editPurchaseOrderScreen.dart';
-import 'package:saletrack/models/orderModel.dart';
-import 'package:saletrack/models/vendorModel.dart';
+import 'package:saletrack/controllers/vendorController/editPurchaseOrderProvider.dart';
+import 'package:saletrack/models/purchaseModels/orderModel.dart';
+import 'package:saletrack/models/purchaseModels/vendorModel.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 import 'package:saletrack/views/productScreen/productScreen.dart';
 
@@ -41,16 +41,18 @@ class _EditPurchaseOrderScreenState extends State<EditPurchaseOrderScreen> {
           child: Column(
             children: [
               // Header
-              GlassContainer(
+              GlassContainer(padding: EdgeInsets.all(6),
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    InkWell(
+                  GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: Icon(
-                        Icons.keyboard_arrow_left,
-                        color: themeProvider.themeTextColor,
+                      child: GlassContainer(padding: EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.keyboard_arrow_left,
+                          color: themeProvider.themeTextColor,
+                        ),
                       ),
                     ),
                     Text(
@@ -61,7 +63,7 @@ class _EditPurchaseOrderScreenState extends State<EditPurchaseOrderScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(width: 20),
+                    const SizedBox(width: 40),
                   ],
                 ),
               ),
@@ -73,12 +75,15 @@ class _EditPurchaseOrderScreenState extends State<EditPurchaseOrderScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Vendor Info (Read-only)
-                      Text(
-                        'Vendor',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: themeProvider.themeTextColor,
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8.0),
+                        child: Text(
+                          'Vendor',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: themeProvider.themeTextColor,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -122,15 +127,18 @@ class _EditPurchaseOrderScreenState extends State<EditPurchaseOrderScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
                       // Add Product Section
-                      Text(
-                        'Add Product',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: themeProvider.themeTextColor,
+                      Padding(
+                        padding: const EdgeInsets.only(left:  8.0),
+                        child: Text(
+                          'Add Product',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: themeProvider.themeTextColor,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -339,16 +347,19 @@ class _EditPurchaseOrderScreenState extends State<EditPurchaseOrderScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
                       // Products List
                       if (orderCtrl.products.isNotEmpty) ...[
-                        Text(
-                          'Products in Order',
-                          style: GoogleFonts.poppins(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: themeProvider.themeTextColor,
+                        Padding(
+                          padding: const EdgeInsets.only(left:  8.0),
+                          child: Text(
+                            'Products in Order',
+                            style: GoogleFonts.poppins(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: themeProvider.themeTextColor,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -459,7 +470,7 @@ class _EditPurchaseOrderScreenState extends State<EditPurchaseOrderScreen> {
               ),
 
               // Save Button
-              InkWell(
+              GestureDetector(
                 onTap: orderCtrl.isLoading
                     ? null
                     : () async {
@@ -484,6 +495,7 @@ class _EditPurchaseOrderScreenState extends State<EditPurchaseOrderScreen> {
                   ),
                 ),
               ),
+              SizedBox(height: 16,)
             ],
           ),
         ),

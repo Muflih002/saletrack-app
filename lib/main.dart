@@ -4,11 +4,16 @@ import 'package:flutter/services.dart';
 import 'package:liquid_glass_ui_design/liquid_glass_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/authProvider/authProvider.dart';
+import 'package:saletrack/controllers/customerController/customerProvider.dart';
+import 'package:saletrack/controllers/customerController/editSalesOrderProvider.dart';
+import 'package:saletrack/controllers/customerController/saleOrderProvider.dart';
+import 'package:saletrack/controllers/customerController/saleReturnProvider.dart';
+import 'package:saletrack/controllers/customerController/salesProvider.dart';
 import 'package:saletrack/controllers/languageProvider/laguageProvider.dart';
 import 'package:saletrack/controllers/navBarScreenController/navBarScreenController.dart';
 import 'package:saletrack/controllers/profileImagePickerController/profileImagePickerController.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
-import 'package:saletrack/controllers/vendorController/editPurchaseOrderScreen.dart';
+import 'package:saletrack/controllers/vendorController/editPurchaseOrderProvider.dart';
 import 'package:saletrack/controllers/vendorController/purchaseOrderProvider.dart';
 import 'package:saletrack/controllers/vendorController/purchaseReturnProvider.dart';
 import 'package:saletrack/controllers/vendorController/purchasesProvider.dart';
@@ -35,7 +40,7 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => NavbarScreenController()),
+         ChangeNotifierProvider(create: (_) => NavbarScreenController()),
         ChangeNotifierProvider(create: (_) => ProfileImageProvider()),
         ChangeNotifierProvider(create: (_) => ProductProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
@@ -46,6 +51,14 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => EditPurchaseOrderProvider()),
         ChangeNotifierProvider(create: (_) => PurchaseProvider()),
         ChangeNotifierProvider(create: (_) => PurchaseReturnProvider()),
+        ChangeNotifierProvider(create: (_) => CustomerProvider()),
+        ChangeNotifierProvider(create: (_) => AddSaleOrderProvider()),
+        ChangeNotifierProvider(create: (_) => EditSaleOrderProvider()),
+        ChangeNotifierProvider(create: (_) => SaleProvider()),
+        ChangeNotifierProvider(create: (_) => SaleReturnProvider()),
+
+
+
 
 
 

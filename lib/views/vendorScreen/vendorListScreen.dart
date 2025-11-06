@@ -1,4 +1,5 @@
 // screens/vendors_list_screen.dart
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -6,7 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/languageProvider/laguageProvider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/controllers/vendorController/vendorProvider.dart';
-import 'package:saletrack/models/vendorModel.dart';
+import 'package:saletrack/models/purchaseModels/vendorModel.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 import 'package:saletrack/views/vendorScreen/addPurchaseOrderScreen.dart';
 import 'package:saletrack/views/vendorScreen/addVendorScreen.dart';
@@ -51,7 +52,7 @@ class VendorsListScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: GestureDetector(onTap: (){ Navigator.push(context,MaterialPageRoute(builder: (context) => AddVendorScreen(),));},
+                      child: GestureDetector(onTap: (){ Navigator.push(context,CupertinoPageRoute(builder: (context) => AddVendorScreen(),));},
                         child: GlassContainer(borderRadius: 30,padding: EdgeInsets.all(16),child: Center(child: Row(mainAxisAlignment: MainAxisAlignment.center,
                            children: [
                           //Icon(LucideIcons.plus,color: themeProvider.themeTextColor),SizedBox(width: 10,),
@@ -61,7 +62,7 @@ class VendorsListScreen extends StatelessWidget {
                       ),
                     ),
                      Expanded(
-                      child: GestureDetector(onTap: (){ Navigator.push(context,MaterialPageRoute(builder: (context) => AddPurchaseOrderScreen(),));},
+                      child: GestureDetector(onTap: (){ Navigator.push(context,CupertinoPageRoute(builder: (context) => AddPurchaseOrderScreen(),));},
                         child: GlassContainer(borderRadius: 30,padding: EdgeInsets.all(16),child: Center(child: Row(mainAxisAlignment: MainAxisAlignment.center,
                            children: [
                           //Icon(LucideIcons.plus,color: themeProvider.themeTextColor),SizedBox(width: 10,),
@@ -70,7 +71,7 @@ class VendorsListScreen extends StatelessWidget {
                         ),),),
                       ),
                     ), Expanded(
-                      child: GestureDetector(onTap: (){ Navigator.push(context,MaterialPageRoute(builder: (context) => PurchasesListScreen(),));},
+                      child: GestureDetector(onTap: (){ Navigator.push(context,CupertinoPageRoute(builder: (context) => PurchasesListScreen(),));},
                         child: GlassContainer(borderRadius: 30,padding: EdgeInsets.all(16),child: Center(child: Row(mainAxisAlignment: MainAxisAlignment.center,
                            children: [
                           //Icon(LucideIcons.plus,color: themeProvider.themeTextColor),SizedBox(width: 10,),
@@ -112,8 +113,8 @@ class _SearchBarState extends State<_SearchBar> {
   Widget build(BuildContext context) {
     final themeProvider=Provider.of<ThemeProvider>(context);
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: GlassContainer(borderRadius: 30,padding: EdgeInsets.all(0),
+      padding: const EdgeInsets.symmetric(vertical: 12,horizontal: 16),
+      child: GlassContainer(borderRadius: 15,padding: EdgeInsets.all(0),
         child: TextField(cursorColor: themeProvider.themeTextColor, style: TextStyle(color: themeProvider.themeTextColor),
           controller: _controller,
           decoration: InputDecoration(
@@ -215,7 +216,7 @@ class _VendorTile extends StatelessWidget {
           // Navigate to detail/edit
           Navigator.push(
             context,
-            MaterialPageRoute(
+            CupertinoPageRoute(
               builder: (_) => VendorDetailScreen(vendor: vendor),
             ),
           );
@@ -330,16 +331,25 @@ class VendorSelectionWidget extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: GlassContainer(padding: EdgeInsets.symmetric(horizontal: 6,vertical: 6),
-        child: Row(
-          children: [
-            // SALES
-            Expanded(
-              child: GestureDetector(
-                onTap: () => vendorProvider.selectVendor(),
-                child:vendorProvider.isVendor? GlassContainer(padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                  child: Center(
-                    child: Text(
+      child: Row(
+        children: [
+          // SALES
+          Expanded(
+            child: GestureDetector(
+              onTap: () => vendorProvider.selectVendor(),
+              child:vendorProvider.isVendor? GlassContainer(padding: EdgeInsets.symmetric(horizontal: 10,vertical: 14),
+                child: Center(
+                  child: Text(
+                    'Vendors',
+                    style: GoogleFonts.poppins(
+                      fontSize: textSize,
+                      fontWeight: FontWeight.w500,
+                      color: vendorProvider.isVendor ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
+                    ),
+                  ),
+                ),
+              ):Center(
+                child: Text(
                       'Vendors',
                       style: GoogleFonts.poppins(
                         fontSize: textSize,
@@ -347,49 +357,38 @@ class VendorSelectionWidget extends StatelessWidget {
                         color: vendorProvider.isVendor ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
                       ),
                     ),
-                  ),
-                ):Center(
-                  child: Text(
-                        'Vendors',
-                        style: GoogleFonts.poppins(
-                          fontSize: textSize,
-                          fontWeight: FontWeight.w500,
-                          color: vendorProvider.isVendor ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
-                        ),
-                      ),
-                ),
               ),
             ),
-              
-            // SALES RETURN
-            Expanded(
-              child: GestureDetector(
-                onTap: () => vendorProvider.selectPurchaseOrders(),
-                child:vendorProvider.isPurchaseOrder? GlassContainer(padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                  child: Center(
-                    child: Text(
-                      'Purchase Orders',
-                      style: GoogleFonts.poppins(
-                        fontSize: textSize,
-                        fontWeight: FontWeight.w500,
-                        color: vendorProvider.isPurchaseOrder ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
-                      ),
+          ),
+            
+          // SALES RETURN
+          Expanded(
+            child: GestureDetector(
+              onTap: () => vendorProvider.selectPurchaseOrders(),
+              child:vendorProvider.isPurchaseOrder? GlassContainer(padding: EdgeInsets.symmetric(horizontal: 10,vertical: 14),
+                child: Center(
+                  child: Text(
+                    'Purchase Orders',
+                    style: GoogleFonts.poppins(
+                      fontSize: textSize,
+                      fontWeight: FontWeight.w500,
+                      color: vendorProvider.isPurchaseOrder ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
                     ),
                   ),
-                ):Center(
-                  child: Text(
-                      'Purchase Orders',
-                      style: GoogleFonts.poppins(
-                        fontSize: textSize,
-                        fontWeight: FontWeight.w500,
-                        color: vendorProvider.isPurchaseOrder ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
-                      ),
-                    ),
                 ),
+              ):Center(
+                child: Text(
+                    'Purchase Orders',
+                    style: GoogleFonts.poppins(
+                      fontSize: textSize,
+                      fontWeight: FontWeight.w500,
+                      color: vendorProvider.isPurchaseOrder ? themeProvider.themeTextColor : themeProvider.themeTextColor.withOpacity(0.7),
+                    ),
+                  ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

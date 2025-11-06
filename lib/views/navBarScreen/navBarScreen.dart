@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:liquid_glass_ui_design/liquid_glass_ui.dart';
@@ -351,7 +354,7 @@ class NavBarScreen extends StatelessWidget {
                             if (!context.mounted) return;
                             // navigate to login and clear navigation stack
                             Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(
+                              CupertinoPageRoute(
                                 builder: (_) => const LoginScreen(),
                               ),
                               (route) => false,
@@ -365,209 +368,383 @@ class NavBarScreen extends StatelessWidget {
               ),
             ),
           ),
-          body: Stack(
-            children: [
-              // Radial gradient background
-              Consumer<ThemeProvider>(
-                builder: (context, themeProvider, _) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      gradient: themeProvider.themeGradientBGColor,
-                      //  navBarProvider.isDarkMode==false
-                      //     ? ThemeColors.blueRadialGradient
-                      //     : const RadialGradient(
-                      //         center: Alignment(0.0, -0.5),
-                      //         radius: 1.5,
-                      //         colors: [Colors.black,
-                      //           Colors.black,
-                      //           Colors.black,
-                      //           Colors.black
-                      //           // Color(0xFF1E3A8A),
-                      //           // Color.fromARGB(255, 23, 50, 123),
-                      //           // Color.fromARGB(255, 24, 44, 99),
-                      //           // Color(0xFF0F172A),
-                      //         ],
-                      //         stops: [0.0, 0.5, 0.7, 1.0],
-                      //       ),
-                    ),
-                  );
-                },
-              ),
-              // Overlay gradient
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white.withOpacity(0.05),
-                        Colors.transparent,
-                        Colors.black.withOpacity(0.1),
-                      ],
-                    ),
-                  ),
+          bottomNavigationBar: Consumer2<NavbarScreenController, ThemeProvider>(
+  builder: (context, navbarProvider, themeProvider, _) {
+    return   Container(padding: EdgeInsets.symmetric(horizontal: 8),
+      margin: const EdgeInsets.only(left: 12, right: 12,bottom:10,top: 10),
+      decoration: BoxDecoration(color: themeProvider.selectedTheme=='Light'?Colors.white: Colors.black.withOpacity(0.1), border: Border.all(color: themeProvider.themeTextColor.withOpacity(0.1)),
+        borderRadius: BorderRadius.circular(100),
+        // boxShadow: [
+        //   BoxShadow(
+        //     color: Colors.black.withOpacity(0.05),
+        //     blurRadius: 20,
+        //     offset: const Offset(0, 0),
+        //   ),
+        // ],
+      ),
+      child: SizedBox(height: 61,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _buildNavItem(
+              context,
+              icon: LucideIcons.house,
+              label: Provider.of<LanguageProvider>(
+                context,
+              ).translate('home'),
+              index: 0,
+              isSelected: navbarProvider.selectedIndex == 0,
+              onTap: () => navbarProvider.setIndex(0),
+            ),
+            _buildNavItem(
+              context,
+              icon: LucideIcons.users,
+              label: Provider.of<LanguageProvider>(
+                context,
+              ).translate('customers'),
+              index: 1,
+              isSelected: navbarProvider.selectedIndex == 1,
+              onTap: () => navbarProvider.setIndex(1),
+            ),_buildNavItem(
+              context,
+              icon: LucideIcons.store,
+              label: Provider.of<LanguageProvider>(
+                context,
+              ).translate('vendors'),
+              index: 2,
+              isSelected: navbarProvider.selectedIndex == 2,
+              onTap: () => navbarProvider.setIndex(2),
+            ),
+            _buildNavItem(
+              context,
+              icon: LucideIcons.box,
+              label: Provider.of<LanguageProvider>(
+                context,
+              ).translate('products'),
+              index: 3,
+              isSelected: navbarProvider.selectedIndex == 3,
+              onTap: () => navbarProvider.setIndex(3),
+            ),
+            _buildNavItem(
+              context,
+              icon: LucideIcons.chartNoAxesCombined,
+              label: Provider.of<LanguageProvider>(
+                context,
+              ).translate('reports'),
+              index: 4,
+              isSelected: navbarProvider.selectedIndex == 4,
+              onTap: () => navbarProvider.setIndex(4),
+            ),
+            _buildNavItem(
+              context,
+              icon: LucideIcons.settings,
+              label: Provider.of<LanguageProvider>(
+                context,
+              ).translate('settings'),
+              index: 5,
+              isSelected: navbarProvider.selectedIndex == 5,
+              onTap: () => navbarProvider.setIndex(5),
+            ),
+          ],
+        ),
+      ),
+    );
+    
+    // Container(padding: EdgeInsets.all(4),
+    //   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    //   decoration: BoxDecoration(color: themeProvider.selectedTheme=='Light'?Colors.white: Colors.black.withOpacity(0.0), border: Border.all(color: themeProvider.themeTextColor.withOpacity(0.1)),
+    //     borderRadius: BorderRadius.circular(100),
+    //     // boxShadow: [
+    //     //   BoxShadow(
+    //     //     color: Colors.black.withOpacity(0.05),
+    //     //     blurRadius: 20,
+    //     //     offset: const Offset(0, 0),
+    //     //   ),
+    //     // ],
+    //   ),
+    //   child: ClipRRect(
+    //     borderRadius: BorderRadius.circular(50),
+    //     child: BottomNavigationBar(
+    //       currentIndex: navbarProvider.selectedIndex,
+    //       onTap: (index) => navbarProvider.setIndex(index),
+    //       type: BottomNavigationBarType.fixed,
+    //        backgroundColor:themeProvider.selectedTheme=='Light'?Colors.white: Colors.black.withOpacity(0.01),
+    //       selectedItemColor: themeProvider.themeTextColor,
+    //       unselectedItemColor: themeProvider.themeTextColor.withOpacity(0.5),
+    //       selectedFontSize: 12,
+    //       unselectedFontSize: 11,
+    //       selectedLabelStyle: const TextStyle(
+    //         fontWeight: FontWeight.w700,
+    //         fontFamily: 'SF Pro',
+    //       ),
+    //       unselectedLabelStyle: const TextStyle(
+    //         fontWeight: FontWeight.w400,
+    //         fontFamily: 'SF Pro',
+    //       ),
+    //       items: [
+    //         _bottomNavItem(context,LucideIcons.house, 'home'),
+    //         _bottomNavItem(context,LucideIcons.users, 'customers'),
+    //         _bottomNavItem(context,LucideIcons.store, 'vendors'),
+    //         _bottomNavItem(context,LucideIcons.box, 'products'),
+    //         _bottomNavItem(context,LucideIcons.chartNoAxesCombined, 'reports'),
+    //         _bottomNavItem(context,LucideIcons.settings, 'settings'),
+    //       ],
+    //     ),
+    //   ),
+    // );
+ 
+  },
+),
+           body: Consumer<ThemeProvider>(
+            builder: (context, themeProvider, _) {
+              return Container(
+                decoration: BoxDecoration(
+                  gradient: themeProvider.themeGradientBGColor,
+                  //  navBarProvider.isDarkMode==false
+                  //     ? ThemeColors.blueRadialGradient
+                  //     : const RadialGradient(
+                  //         center: Alignment(0.0, -0.5),
+                  //         radius: 1.5,
+                  //         colors: [Colors.black,
+                  //           Colors.black,
+                  //           Colors.black,
+                  //           Colors.black
+                  //           // Color(0xFF1E3A8A),
+                  //           // Color.fromARGB(255, 23, 50, 123),
+                  //           // Color.fromARGB(255, 24, 44, 99),
+                  //           // Color(0xFF0F172A),
+                  //         ],
+                  //         stops: [0.0, 0.5, 0.7, 1.0],
+                  //       ),
                 ),
-              ),
-              // Main content
-              SafeArea(
-                child: Column(
-                  children: [
-                    // AppBar with liquid glass effect
-                    // LightGlassContainer(
-                    //   borderRadius: 16,
-
-                    //   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    //   padding: const EdgeInsets.all(12),
-                    GlassContainer(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      padding: const EdgeInsets.all(12),
-                      surfaceOpacity: 0,
-                      blurStrength: 0,
-                      reflectionIntensity: 0.15,
-                      borderRadius: 40,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child:    SafeArea(
+            child: Column(
+              children: [
+                // AppBar with liquid glass effect
+                // LightGlassContainer(
+                //   borderRadius: 16,
+                    
+                //   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                //   padding: const EdgeInsets.all(12),
+                GlassContainer(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  padding: const EdgeInsets.all(10),
+                  surfaceOpacity: 0,
+                  blurStrength: 0,
+                  reflectionIntensity: 0.15,
+                  borderRadius: 40,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
                         children: [
-                          Row(
+                          InkWell(
+                            onTap: () {
+                              _scaffoldKey.currentState?.openDrawer();
+                            },
+                            child: ProfileAvatar(),
+                          ),
+                          SizedBox(width: 10),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              InkWell(
-                                onTap: () {
-                                  _scaffoldKey.currentState?.openDrawer();
-                                },
-                                child: ProfileAvatar(),
+                              Text(
+                                authProvider.isLoading
+                                    ? "Loading..."
+                                    : "User",
+                                style: TextStyle(
+                                  fontFamily: 'SF Pro',
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  color: themeProvider.themeTextColor,
+                                ),
                               ),
-                              SizedBox(width: 10),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    authProvider.isLoading
-                                        ? "Loading..."
-                                        : "User",
-                                    style: TextStyle(
-                                      fontFamily: 'SF Pro',
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w600,
-                                      color: themeProvider.themeTextColor,
-                                    ),
-                                  ),
-                                  // Text(
-                                  //   authProvider.isLoading
-                                  //       ? ""
-                                  //       : "user@gmail.com",
-                                  //   style: TextStyle(
-                                  //     fontFamily: 'SF Pro',
-                                  //     fontSize: 14,
-                                  //     color: themeProvider.themeTextColor.withOpacity(0.7),
-                                  //   ),
-                                  // ),
-                                ],
-                              ),
+                              // Text(
+                              //   authProvider.isLoading
+                              //       ? ""
+                              //       : "user@gmail.com",
+                              //   style: TextStyle(
+                              //     fontFamily: 'SF Pro',
+                              //     fontSize: 14,
+                              //     color: themeProvider.themeTextColor.withOpacity(0.7),
+                              //   ),
+                              // ),
                             ],
                           ),
-                          Image.asset(
-                            "assets/appLogo.png",
-                            // color: Colors.white,
-                            scale: 4.5,
-                          ),
                         ],
                       ),
-                    ),
-                    // Screen content
-                    Expanded(child: _screens[navbarProvider.selectedIndex]),
-                    // Bottom navigation bar
-                    GlassContainer(
-                      borderRadius: 100,
-
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
+                      Padding(
+                        padding: const EdgeInsets.only(right:  6.0),
+                        child: Image.asset(
+                          "assets/appLogo.png",
+                          // color: Colors.white,
+                          scale: 5,
+                          color: themeProvider.themeTextColor,
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                        horizontal: 8,
-                      ),
-                      child: // Add this to your NavBar widget build method
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          _buildNavItem(
-                            context,
-                            icon: LucideIcons.house,
-                            label: Provider.of<LanguageProvider>(
-                              context,
-                            ).translate('home'),
-                            index: 0,
-                            isSelected: navbarProvider.selectedIndex == 0,
-                            onTap: () => navbarProvider.setIndex(0),
-                          ),
-                          _buildNavItem(
-                            context,
-                            icon: LucideIcons.users,
-                            label: Provider.of<LanguageProvider>(
-                              context,
-                            ).translate('customers'),
-                            index: 1,
-                            isSelected: navbarProvider.selectedIndex == 1,
-                            onTap: () => navbarProvider.setIndex(1),
-                          ),_buildNavItem(
-                            context,
-                            icon: LucideIcons.store,
-                            label: Provider.of<LanguageProvider>(
-                              context,
-                            ).translate('vendors'),
-                            index: 2,
-                            isSelected: navbarProvider.selectedIndex == 2,
-                            onTap: () => navbarProvider.setIndex(2),
-                          ),
-                          _buildNavItem(
-                            context,
-                            icon: LucideIcons.box,
-                            label: Provider.of<LanguageProvider>(
-                              context,
-                            ).translate('products'),
-                            index: 3,
-                            isSelected: navbarProvider.selectedIndex == 3,
-                            onTap: () => navbarProvider.setIndex(3),
-                          ),
-                          _buildNavItem(
-                            context,
-                            icon: LucideIcons.chartNoAxesCombined,
-                            label: Provider.of<LanguageProvider>(
-                              context,
-                            ).translate('reports'),
-                            index: 4,
-                            isSelected: navbarProvider.selectedIndex == 4,
-                            onTap: () => navbarProvider.setIndex(4),
-                          ),
-                          _buildNavItem(
-                            context,
-                            icon: LucideIcons.settings,
-                            label: Provider.of<LanguageProvider>(
-                              context,
-                            ).translate('settings'),
-                            index: 5,
-                            isSelected: navbarProvider.selectedIndex == 5,
-                            onTap: () => navbarProvider.setIndex(5),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                      
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                // Screen content
+                Expanded(child: _screens[navbarProvider.selectedIndex]),
+                // Bottom navigation bar
+            //   GlassContainer(
+            //   borderRadius: 100,
+                
+            //   margin: const EdgeInsets.symmetric(
+            //     horizontal: 16,
+            //     vertical: 12,
+            //   ),
+            //   padding: const EdgeInsets.symmetric(
+            //     vertical: 8,
+            //     horizontal: 8,
+            //   ),
+            //   child: // Add this to your NavBar widget build method
+            //   SizedBox(height: 50,
+            //     child: Row(
+            //       mainAxisAlignment: MainAxisAlignment.spaceAround,
+            //       children: [
+            //         _buildNavItem(
+            //           context,
+            //           icon: LucideIcons.house,
+            //           label: Provider.of<LanguageProvider>(
+            //             context,
+            //           ).translate('home'),
+            //           index: 0,
+            //           isSelected: navbarProvider.selectedIndex == 0,
+            //           onTap: () => navbarProvider.setIndex(0),
+            //         ),
+            //         _buildNavItem(
+            //           context,
+            //           icon: LucideIcons.users,
+            //           label: Provider.of<LanguageProvider>(
+            //             context,
+            //           ).translate('customers'),
+            //           index: 1,
+            //           isSelected: navbarProvider.selectedIndex == 1,
+            //           onTap: () => navbarProvider.setIndex(1),
+            //         ),_buildNavItem(
+            //           context,
+            //           icon: LucideIcons.store,
+            //           label: Provider.of<LanguageProvider>(
+            //             context,
+            //           ).translate('vendors'),
+            //           index: 2,
+            //           isSelected: navbarProvider.selectedIndex == 2,
+            //           onTap: () => navbarProvider.setIndex(2),
+            //         ),
+            //         _buildNavItem(
+            //           context,
+            //           icon: LucideIcons.box,
+            //           label: Provider.of<LanguageProvider>(
+            //             context,
+            //           ).translate('products'),
+            //           index: 3,
+            //           isSelected: navbarProvider.selectedIndex == 3,
+            //           onTap: () => navbarProvider.setIndex(3),
+            //         ),
+            //         _buildNavItem(
+            //           context,
+            //           icon: LucideIcons.chartNoAxesCombined,
+            //           label: Provider.of<LanguageProvider>(
+            //             context,
+            //           ).translate('reports'),
+            //           index: 4,
+            //           isSelected: navbarProvider.selectedIndex == 4,
+            //           onTap: () => navbarProvider.setIndex(4),
+            //         ),
+            //         _buildNavItem(
+            //           context,
+            //           icon: LucideIcons.settings,
+            //           label: Provider.of<LanguageProvider>(
+            //             context,
+            //           ).translate('settings'),
+            //           index: 5,
+            //           isSelected: navbarProvider.selectedIndex == 5,
+            //           onTap: () => navbarProvider.setIndex(5),
+            //         ),
+            //       ],
+            //     ),
+            //   ),
+            // ),
+             
+              ],
+            ),
+          ),
+                      
+              );
+            },
           ),
         );
       },
     );
   }
-
+BottomNavigationBarItem _bottomNavItem(BuildContext context, IconData icon, String key) {
+  final lang = Provider.of<LanguageProvider>(context, listen: false);
+  return BottomNavigationBarItem(
+    icon: Icon(icon, size: 24),
+    activeIcon: Icon(icon, size: 28),
+    label: lang.translate(key),
+  );
+}
   Widget _buildNavItem(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required int index,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final Widget content = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          size: isSelected ? 28 : 24,
+          color: isSelected
+              ? themeProvider.themeTextColor
+              : themeProvider.themeTextColor.withOpacity(0.5),
+        ),
+        const SizedBox(width: 4),
+       Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'SF Pro',
+                  fontSize: isSelected ? 12 : 11,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                  color: isSelected
+                      ? themeProvider.themeTextColor
+                      : themeProvider.themeTextColor.withOpacity(0.5),
+                  letterSpacing: 0.2,
+                ),
+              )
+            ,
+      ],
+    );
+
+    return GestureDetector(
+      onTap: onTap,
+      child: 
+      // isSelected
+      //     ? GlassContainer(
+      //         margin: EdgeInsets.zero,
+      //         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+      //         borderRadius: 30,
+      //         child: content,
+      //       )
+      //     :
+           Padding(padding: const EdgeInsets.all(8), child: content),
+    );
+  }
+
+  Widget _buildNavItem1(
     BuildContext context, {
     required IconData icon,
     required String label,
@@ -611,7 +788,7 @@ class NavBarScreen extends StatelessWidget {
       child: isSelected
           ? LiquidGlassEffect(
               margin: EdgeInsets.zero,
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
               borderRadius: 30,
               child: content,
             )
@@ -715,7 +892,7 @@ class GlassContainer extends StatelessWidget {
                 reflectionIntensity: reflectionIntensity,
                 margin: margin,
                 padding: padding,
-
+baseColor: Colors.transparent,
                 child: child ?? _defaultContent(context),
               );
       },

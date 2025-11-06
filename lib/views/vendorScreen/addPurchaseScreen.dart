@@ -5,7 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/controllers/vendorController/purchasesProvider.dart';
-import 'package:saletrack/models/orderModel.dart';
+import 'package:saletrack/models/purchaseModels/orderModel.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class CreatePurchaseScreen extends StatefulWidget {

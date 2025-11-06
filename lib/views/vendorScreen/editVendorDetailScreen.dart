@@ -6,7 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/themeProvider.dart/themeProvider.dart';
 import 'package:saletrack/controllers/vendorController/vendorProvider.dart';
-import 'package:saletrack/models/vendorModel.dart';
+import 'package:saletrack/models/purchaseModels/vendorModel.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class EditVendorScreen extends StatelessWidget {
@@ -30,19 +30,21 @@ class EditVendorScreen extends StatelessWidget {
           children: [
             SafeArea(
               child: GlassContainer(
-                padding: EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: 6,vertical: 6),
                 margin: EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    InkWell(
+                    GestureDetector(
                       onTap: () {
                         Navigator.pop(context);
                       },
-                      child: Icon(
-                        Icons.keyboard_arrow_left,
-                        size: 26,
-                        color: themeProvider.themeTextColor,
+                      child: GlassContainer(padding: EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.keyboard_arrow_left,
+                          size: 26,
+                          color: themeProvider.themeTextColor,
+                        ),
                       ),
                     ),
                     // const SizedBox(width: 8),
@@ -53,13 +55,15 @@ class EditVendorScreen extends StatelessWidget {
                         fontSize: 18,
                       ),
                     ),
-                    IconButton(
-                      icon: Icon(
-                        LucideIcons.trash2,
-                        color: themeProvider.themeTextColor,
+                    GlassContainer(padding: EdgeInsets.all(0),
+                      child: IconButton(
+                        icon: Icon(
+                          LucideIcons.trash2,
+                          color: themeProvider.themeTextColor,
+                        ),
+                        onPressed: () =>
+                            _showDeleteDialog(context, provider, vendor.id),
                       ),
-                      onPressed: () =>
-                          _showDeleteDialog(context, provider, vendor.id),
                     ),
                   ],
                 ),
@@ -67,7 +71,7 @@ class EditVendorScreen extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal:  16),
+                padding: const EdgeInsets.symmetric(horizontal:  16,vertical: 16),
                 child: _EditVendorForm(),
               ),
             ),

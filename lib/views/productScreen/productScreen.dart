@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -1242,7 +1243,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
             onTap: () async {
               await Navigator.push(
                 context,
-                MaterialPageRoute(
+                CupertinoPageRoute(
                   builder: (_) => const AddProductCategoryScreen(),
                 ),
               );
@@ -1598,7 +1599,7 @@ class ProductsScreen extends StatelessWidget {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
+                        CupertinoPageRoute(
                           builder: (context) =>
                               const AddProductCategoryScreen(),
                         ),
@@ -1649,7 +1650,7 @@ class ProductsScreen extends StatelessWidget {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
+                        CupertinoPageRoute(
                           builder: (context) => const AddProductScreen(),
                         ),
                       );
@@ -2419,7 +2420,7 @@ class ProductsScreen extends StatelessWidget {
                                                       onPressed: () {
                                                         Navigator.push(
                                                           context,
-                                                          MaterialPageRoute(
+                                                          CupertinoPageRoute(
                                                             builder: (context) =>
                                                                 EditProductScreen(
                                                                   product:
@@ -3644,7 +3645,7 @@ Widget _buildAddCategoryButton() {final themeProvider=Provider.of<ThemeProvider>
             onTap: () async {
               await Navigator.push(
                 context,
-                MaterialPageRoute(
+                CupertinoPageRoute(
                   builder: (_) => const AddProductCategoryScreen(),
                 ),
               );

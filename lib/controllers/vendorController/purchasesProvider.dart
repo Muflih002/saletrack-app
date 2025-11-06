@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:saletrack/models/orderModel.dart';
-import 'package:saletrack/models/purchaseModel.dart';
+import 'package:saletrack/models/purchaseModels/orderModel.dart';
+import 'package:saletrack/models/purchaseModels/purchaseModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PurchaseProvider with ChangeNotifier {

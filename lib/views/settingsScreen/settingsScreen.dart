@@ -2,6 +2,7 @@
 
 
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/languageProvider/laguageProvider.dart';
@@ -32,7 +33,7 @@ class SettingsScreen extends StatelessWidget {
                     title: languageProvider.translate('Language'),
                     subtitle: languageProvider.translate('Change app language'),
                     color: Colors.blue,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context)=>LanguageSelectionScreen())),
+                    onTap: () => Navigator.push(context, CupertinoPageRoute(builder: (context)=>LanguageSelectionScreen())),
                   ),
                   _buildSettingItem(
                     context,
@@ -41,7 +42,7 @@ class SettingsScreen extends StatelessWidget {
                     subtitle: languageProvider.translate('Switch between light/dark mode'),
                     color: Colors.purple,
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
+                      CupertinoPageRoute(
                         builder: (context) => ThemeSelectionScreen(),
                       ),
                     ),
