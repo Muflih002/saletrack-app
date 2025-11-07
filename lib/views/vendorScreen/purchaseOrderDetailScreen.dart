@@ -14,7 +14,7 @@ import 'package:saletrack/views/vendorScreen/editPuchaseOrder.dart';
 
 class OrderDetailScreen extends StatelessWidget {
   final OrderModel order;
-  const OrderDetailScreen({Key? key, required this.order}) : super(key: key);
+  const OrderDetailScreen({super.key, required this.order});
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +249,7 @@ class OrderDetailScreen extends StatelessWidget {
                           product: product,
                           themeProvider: themeProvider,
                         );
-                      }).toList(),
+                      }),
 
                       const SizedBox(height: 12),
 

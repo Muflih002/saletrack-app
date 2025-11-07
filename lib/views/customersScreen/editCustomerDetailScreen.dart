@@ -13,7 +13,7 @@ class EditCustomerScreen extends StatelessWidget {
   static const routeName = '/edit-vendor';
   final Customer customer;
 
-  const EditCustomerScreen({Key? key, required this.customer}) : super(key: key);
+  const EditCustomerScreen({super.key, required this.customer});
 
   @override
   Widget build(BuildContext context) {

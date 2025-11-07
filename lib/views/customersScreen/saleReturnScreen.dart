@@ -10,7 +10,7 @@ import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class SaleReturnScreen extends StatefulWidget {
   final SaleModel sale;
-  const SaleReturnScreen({Key? key, required this.sale}) : super(key: key);
+  const SaleReturnScreen({super.key, required this.sale});
 
   @override
   State<SaleReturnScreen> createState() => _SaleReturnScreenState();
@@ -267,7 +267,7 @@ class _SaleReturnScreenState extends State<SaleReturnScreen> {
                             returnCtrl.updateReturnQuantity(index, qty);
                           },
                         );
-                      }).toList(),
+                      }),
 
                       const SizedBox(height: 16),
 

@@ -10,7 +10,7 @@ import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 import 'package:saletrack/views/vendorScreen/addPurchaseOrderScreen.dart';
 
 class AddVendorScreen extends StatelessWidget {
-  const AddVendorScreen({Key? key}) : super(key: key);
+  const AddVendorScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

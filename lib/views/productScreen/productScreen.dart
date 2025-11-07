@@ -38,6 +38,12 @@ class Product {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
+  final String addedByCompanyId;
+  final String addedByCompanyName;
+  final String editedById;
+  final String editedByName;
+  final String editedByPhone;
+  final Timestamp editedAt;
 
   final DateTime? createdAt;
 
@@ -64,6 +70,12 @@ class Product {
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
+    required this.addedByCompanyId,
+    required this.addedByCompanyName,
+    required this.editedById,
+    required this.editedByName,
+    required this.editedByPhone,
+    required this.editedAt,
     this.createdAt,
   });
 
@@ -93,6 +105,12 @@ class Product {
       addedById: (data['addedById']),
       addedByName: (data['addedByName']),
       addedByPhone: (data['addedByPhone']),
+      addedByCompanyId: (data['addedByCompanyId']),
+      addedByCompanyName: (data['addedByCompanyName']),
+      editedById: (data['editedById']),
+      editedByName: (data['editedByName']),
+      editedByPhone: (data['editedByPhone']),
+      editedAt: (data['editedAt'] as Timestamp?) ?? Timestamp.now(),
       createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
     );
   }
@@ -122,6 +140,12 @@ class Product {
       'addedById': addedById,
       'addedByName': addedByName,
       'addedByPhone': addedByPhone,
+      'addedByCompanyId': addedByCompanyId,
+      'addedByCompanyName': addedByCompanyName,
+      'editedById': editedById,
+      'editedByName': editedByName,
+      'editedByPhone': editedByPhone,
+      'editedAt': editedAt,
       'createdAt': FieldValue.serverTimestamp(),
     };
   }
@@ -150,6 +174,12 @@ class Product {
     String? addedById,
     String? addedByName,
     String? addedByPhone,
+    String? addedByCompanyId,
+    String? addedByCompanyName,
+    String? editedById,
+    String? editedByName,
+    String? editedByPhone,
+    Timestamp? editedAt, 
     DateTime? createdAt,
   }) {
     return Product(
@@ -175,6 +205,12 @@ class Product {
       addedById: addedById ?? this.addedById,
       addedByName: addedByName ?? this.addedByName,
       addedByPhone: addedByPhone ?? this.addedByPhone,
+      addedByCompanyId: addedByCompanyId ?? this.addedByCompanyId,
+      addedByCompanyName: addedByCompanyName ?? this.addedByCompanyName,
+      editedById: editedById ?? this.editedById,
+      editedByName: editedByName ?? this.editedByName,
+      editedByPhone: editedByPhone ?? this.editedByPhone,
+      editedAt: editedAt ?? this.editedAt,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -188,6 +224,7 @@ class ProductProvider with ChangeNotifier {
   String? userId;
   String? userPhone;
   String? userName;
+  String? companyId;  
   ProductProvider() {
     // Initialize and fetch products on creation
     loadUserCredentials();
@@ -198,6 +235,7 @@ class ProductProvider with ChangeNotifier {
     userId = prefs.getString('userId');
     userPhone = prefs.getString('userPhone');
     userName = prefs.getString('userName');
+    companyId = prefs.getString('companyId');
 
     print('User loaded - ID: $userId, Phone: $userPhone');
     notifyListeners();
@@ -223,7 +261,7 @@ class ProductProvider with ChangeNotifier {
     // userId ഉണ്ടെങ്കിൽ അത് use ചെയ്യുക, ഇല്ലെങ്കിൽ userPhone use ചെയ്യുക
     if (userId != null) {
       return _productsRef
-          .where('addedById', isEqualTo: userId)
+          .where('addedByCompanyId', isEqualTo: companyId)
           .orderBy('createdAt', descending: true)
           .snapshots();
     } else {
@@ -254,7 +292,7 @@ class ProductProvider with ChangeNotifier {
 
       // Filter using userId or userPhone
       if (userId != null) {
-        query = query.where('addedById', isEqualTo: userId);
+        query = query.where('addedByCompanyId', isEqualTo: companyId);
       } else if (userPhone != null) {
         query = query.where('addedByPhone', isEqualTo: userPhone);
       }
@@ -313,6 +351,13 @@ class ProductProvider with ChangeNotifier {
           addedById: productData['addedById'],
           addedByName: productData['addedByName'],
           addedByPhone: productData['addedByPhone'],
+          addedByCompanyId: productData['addedByCompanyId'],
+          addedByCompanyName: productData['addedByCompanyName'],
+          editedById: productData['editedById'],
+          editedByName: productData['editedByName'],
+
+          editedByPhone: productData['editedByPhone'],
+          editedAt: productData['editedAt'],
           createdAt: DateTime.now(),
         ));
     // Insert at beginning for latest first
@@ -358,10 +403,10 @@ class ProductProvider with ChangeNotifier {
         'minimumStock': product.minimumStock,
         'maximumStock': product.maximumStock,
         'totalAmount': product.totalAmount,
-        'addedById': product.addedById,
-        'addedByName': product.addedByName,
-        'addedByPhone': product.addedByPhone,
-        'updated_at': FieldValue.serverTimestamp(),
+        'editedById': product.addedById,
+        'editedByName': product.addedByName,
+        'editedByPhone': product.addedByPhone,
+        'editedAt': Timestamp.now(),
       };
 
       await _productsRef.doc(product.id).update(updateData);
@@ -652,6 +697,9 @@ class _EditProductScreenState extends State<EditProductScreen> {
       final userPhone = prefs.getString('userPhone') ?? '1234567890';
       final userName = prefs.getString('userName') ?? 'Admin';
       final userId = prefs.getString('userId') ?? 'admin123';
+      final companyId = prefs.getString('companyId') ?? 'company123';
+      final companyName =
+          prefs.getString('companyName') ?? 'Default Company';
       final provider = context.read<ProductProvider>();
 
       final updatedProduct = Product(
@@ -677,6 +725,12 @@ class _EditProductScreenState extends State<EditProductScreen> {
         addedById: userId,
         addedByName: userName,
         addedByPhone: userPhone,
+        addedByCompanyId: companyId,
+        addedByCompanyName: companyName,
+        editedById: userId,
+        editedByName: userName,
+        editedByPhone: userPhone,
+        editedAt: Timestamp.now(),
         createdAt: widget.product.createdAt,
       );
 
@@ -1327,7 +1381,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
           labelStyle: GoogleFonts.poppins(color: themeProvider.themeTextColor),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: const Color.fromARGB(0, 224, 224, 224)!),
+            borderSide: BorderSide(color: const Color.fromARGB(0, 224, 224, 224)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -1399,7 +1453,7 @@ class ProductsScreen extends StatelessWidget {
           ),
           backgroundColor: Colors.transparent,
           elevation: 8,
-          content: Container(height: 300,width: 300,
+          content: SizedBox(height: 300,width: 300,
             child: GlassContainer(blurStrength: 10,reflectionIntensity: 0.3,surfaceOpacity: 0,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1435,16 +1489,16 @@ class ProductsScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     _buildTextField(context,
                     controller: quantityController,
-                    label: '${languageProvider.translate('additional_quantity')}',
+                    label: languageProvider.translate('additional_quantity'),
                     keyboardType: TextInputType.number,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                      return '${languageProvider.translate('enter_quantity')}';
+                      return languageProvider.translate('enter_quantity');
                       }
                       if (int.tryParse(value) == null) {
-                      return '${languageProvider.translate('enter_valid_number')}';
+                      return languageProvider.translate('enter_valid_number');
                       }
-                      if (int.parse(value) <= 0) return '${languageProvider.translate('enter_positive_number')}';
+                      if (int.parse(value) <= 0) return languageProvider.translate('enter_positive_number');
                       return null;
                     },
                     ),
@@ -1461,7 +1515,7 @@ class ProductsScreen extends StatelessWidget {
                         child: TextButton(
                           onPressed: () => Navigator.pop(context),
                           child: Text(
-                          '${languageProvider.translate('cancel')}',
+                          languageProvider.translate('cancel'),
                           style: GoogleFonts.poppins(color: themeProvider.themeTextColor.withOpacity(0.8)),
                           ),
                         ),
@@ -1493,7 +1547,7 @@ class ProductsScreen extends StatelessWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                           content: Text(
-                            '${languageProvider.translate('stock_updated_successfully')}',
+                            languageProvider.translate('stock_updated_successfully'),
                             style: GoogleFonts.poppins(),
                           ),
                           backgroundColor: ProductsScreenColors.teal,
@@ -1507,7 +1561,7 @@ class ProductsScreen extends StatelessWidget {
                       }
                       },
                       child: Text(
-                      '${languageProvider.translate('update')}',
+                      languageProvider.translate('update'),
                       style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                       ),
                     ),
@@ -1779,7 +1833,7 @@ class ProductsScreen extends StatelessWidget {
                             const Icon(Icons.delete, color: Colors.white),
                             const SizedBox(width: 12),
                             Text(
-                              '${languageProvider.translate('delete')}',
+                              languageProvider.translate('delete'),
                               style: GoogleFonts.poppins(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
@@ -1798,7 +1852,7 @@ class ProductsScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             title: Text(
-                              '${languageProvider.translate('delete_product')}',
+                              languageProvider.translate('delete_product'),
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1835,7 +1889,7 @@ class ProductsScreen extends StatelessWidget {
                                             backgroundColor: Colors.white,
                                           ),
                                           child: Text(
-                                            '${languageProvider.translate('cancel')}',
+                                            languageProvider.translate('cancel'),
                                             style: GoogleFonts.poppins(
                                               color: Colors.grey[600],
                                             ),
@@ -1851,7 +1905,7 @@ class ProductsScreen extends StatelessWidget {
                                           onPressed: () =>
                                               Navigator.of(context).pop(true),
                                           child: Text(
-                                            '${languageProvider.translate('delete')}',
+                                            languageProvider.translate('delete'),
                                             style: GoogleFonts.poppins(
                                               color: Colors.white,
                                             ),
@@ -1874,7 +1928,7 @@ class ProductsScreen extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  '${languageProvider.translate('product_deleted_successfully')}',
+                                  languageProvider.translate('product_deleted_successfully'),
                                   style: GoogleFonts.poppins(),
                                 ),
                                 backgroundColor: ProductsScreenColors.teal,
@@ -2001,7 +2055,7 @@ class ProductsScreen extends StatelessWidget {
                                                           ),
                                                     ),
                                                     title: Text(
-                                                      '${languageProvider.translate('delete_product')}',
+                                                      languageProvider.translate('delete_product'),
                                                       style: GoogleFonts.poppins(
                                                         fontSize: 20,
                                                         fontWeight:
@@ -2025,7 +2079,7 @@ class ProductsScreen extends StatelessWidget {
                                                               context,
                                                             ).pop(false),
                                                         child: Text(
-                                                          '${languageProvider.translate('cancel')}',
+                                                          languageProvider.translate('cancel'),
                                                           style:
                                                               GoogleFonts.poppins(
                                                                 color: Colors
@@ -2051,7 +2105,7 @@ class ProductsScreen extends StatelessWidget {
                                                               context,
                                                             ).pop(true),
                                                         child: Text(
-                                                          '${languageProvider.translate('delete')}',
+                                                          languageProvider.translate('delete'),
                                                           style:
                                                               GoogleFonts.poppins(
                                                                 fontWeight:
@@ -2077,7 +2131,7 @@ class ProductsScreen extends StatelessWidget {
                                                       ).showSnackBar(
                                                         SnackBar(
                                                           content: Text(
-                                                            '${languageProvider.translate('product_deleted_successfully')}',
+                                                            languageProvider.translate('product_deleted_successfully'),
                                                             style:
                                                                 GoogleFonts.poppins(),
                                                           ),
@@ -2139,7 +2193,7 @@ class ProductsScreen extends StatelessWidget {
                                                     color: Colors.red,
                                                   ),
                                                   title: Text(
-                                                    '${languageProvider.translate('delete')}',
+                                                    languageProvider.translate('delete'),
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 14,
                                                     ),
@@ -2156,7 +2210,7 @@ class ProductsScreen extends StatelessWidget {
                                                         .teal,
                                                   ),
                                                   title: Text(
-                                                    '${languageProvider.translate('add_stock')}',
+                                                    languageProvider.translate('add_stock'),
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 14,
                                                     ),
@@ -2397,7 +2451,7 @@ class ProductsScreen extends StatelessWidget {
                                                         Icons.add_shopping_cart,
                                                       ),
                                                       label: Text(
-                                                        '${languageProvider.translate('add_stock')}',
+                                                        languageProvider.translate('add_stock'),
                                                         style:
                                                             GoogleFonts.poppins(),
                                                       ),
@@ -2434,7 +2488,7 @@ class ProductsScreen extends StatelessWidget {
                                                         color: Colors.grey,
                                                       ),
                                                       label: Text(
-                                                        '${languageProvider.translate('edit')}',
+                                                        languageProvider.translate('edit'),
                                                         style:
                                                             GoogleFonts.poppins(
                                                               color: Colors
@@ -2820,6 +2874,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
       final userPhone = prefs.getString('userPhone') ?? '1234567890';
       final userName = prefs.getString('userName') ?? 'Admin';
       final userId = prefs.getString('userId') ?? 'admin123';
+      final companyId = prefs.getString('companyId') ?? 'company123';
+      final companyName =
+          prefs.getString('companyName') ?? 'Default Company';
 
       // Validate and parse numeric values with error handling
       final quantity = int.tryParse(_quantityController.text.trim()) ?? 0;
@@ -2869,6 +2926,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
         addedById: userId,
         addedByName: userName,
         addedByPhone: userPhone,
+        addedByCompanyId: companyId,
+        addedByCompanyName: companyName,
+        editedById: userId,
+        editedByName: userName,
+        editedByPhone: userPhone,
+        editedAt: Timestamp.now(),
         createdAt: DateTime.now(),
       );
 
@@ -2947,7 +3010,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(
-              color: const Color.fromARGB(0, 224, 224, 224)!,
+              color: const Color.fromARGB(0, 224, 224, 224),
             ),
           ),
           focusedBorder: OutlineInputBorder(
@@ -3507,7 +3570,7 @@ final categoryProvider=Provider.of<CategoryProvider>(context);
                                           disabledBorder: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(12),
                                             borderSide: BorderSide(
-                                              color: const Color.fromARGB(0, 224, 224, 224)!,
+                                              color: const Color.fromARGB(0, 224, 224, 224),
                                             ),
                                           ),
                                           // filled: true,

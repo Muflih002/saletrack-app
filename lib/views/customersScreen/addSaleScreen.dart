@@ -10,7 +10,7 @@ import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class CreateSaleScreen extends StatefulWidget {
   final OrderModel order;
-  const CreateSaleScreen({Key? key, required this.order}) : super(key: key);
+  const CreateSaleScreen({super.key, required this.order});
 
   @override
   State<CreateSaleScreen> createState() => _CreateSaleScreenState();
@@ -265,7 +265,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
                           product: product,
                           themeProvider: themeProvider,
                         );
-                      }).toList(),
+                      }),
 
                       const SizedBox(height: 16),
 

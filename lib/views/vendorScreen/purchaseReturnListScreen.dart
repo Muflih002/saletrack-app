@@ -12,7 +12,7 @@ import 'package:saletrack/views/vendorScreen/purchaseReturnDetailScreen.dart';
 
 class PurchaseReturnListScreen extends StatefulWidget {
   static const routeName = '/purchase-returns-list';
-  const PurchaseReturnListScreen({Key? key}) : super(key: key);
+  const PurchaseReturnListScreen({super.key});
 
   @override
   State<PurchaseReturnListScreen> createState() => _PurchaseReturnListScreenState();
@@ -886,7 +886,7 @@ class _AmountChip extends StatelessWidget {
             ),
           ),
           Text(
-            '${amount.toStringAsFixed(0)}',
+            amount.toStringAsFixed(0),
             style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.bold,

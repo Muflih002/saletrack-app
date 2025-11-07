@@ -17,7 +17,7 @@ import 'package:saletrack/views/vendorScreen/vendorDetailsScreen.dart';
 
 class VendorsListScreen extends StatelessWidget {
   static const routeName = '/vendors-list';
-  const VendorsListScreen({Key? key}) : super(key: key);
+  const VendorsListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -315,10 +315,10 @@ class VendorSelectionWidget extends StatelessWidget {
   final double? fontSize;
 
   const VendorSelectionWidget({
-    Key? key,
+    super.key,
 
     this.fontSize,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

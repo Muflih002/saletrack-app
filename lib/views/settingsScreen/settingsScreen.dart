@@ -12,7 +12,7 @@ import 'package:saletrack/views/settingsScreen/laguageSelectionScreen.dart';
 import 'package:saletrack/views/themeSelectionScreen/theme_selection_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({Key? key}) : super(key: key);
+  const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -315,7 +315,7 @@ class _LanguageOption extends StatelessWidget {
   }
 }
 class HelpSupportScreen extends StatelessWidget {
-  const HelpSupportScreen({Key? key}) : super(key: key);
+  const HelpSupportScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

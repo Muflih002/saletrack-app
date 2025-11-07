@@ -516,9 +516,7 @@ class _HeaderSection extends StatelessWidget {
               onPrimary: Colors.white,
               surface: const Color(0xFF0F172A).withOpacity(0.95),
               onSurface: Colors.white.withOpacity(0.9),
-              background: const Color(0xFF1E293B).withOpacity(0.9),
-              onBackground: Colors.white.withOpacity(0.9),
-              surfaceVariant: Colors.white.withOpacity(0.1),
+              surfaceContainerHighest: Colors.white.withOpacity(0.1),
               onSurfaceVariant: Colors.white.withOpacity(0.7),
             ),
             // Dialog theme for glass effect
@@ -574,26 +572,26 @@ class _HeaderSection extends StatelessWidget {
               backgroundColor: const Color(0xFF0F172A).withOpacity(0.95),
               headerBackgroundColor: const Color(0xFF1E3A8A).withOpacity(0.5),
               headerForegroundColor: Colors.white,
-              dayForegroundColor: MaterialStateProperty.resolveWith((states) {
-                if (states.contains(MaterialState.selected)) {
+              dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
                   return Colors.white;
                 }
                 return Colors.white.withOpacity(0.85);
               }),
-              dayBackgroundColor: MaterialStateProperty.resolveWith((states) {
-                if (states.contains(MaterialState.selected)) {
+              dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
                   return const Color(0xFF1E3A8A).withOpacity(0.8);
                 }
                 return Colors.transparent;
               }),
-              todayForegroundColor: MaterialStateProperty.resolveWith((states) {
-                if (states.contains(MaterialState.selected)) {
+              todayForegroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
                   return Colors.white;
                 }
                 return const Color(0xFF60A5FA);
               }),
-              todayBackgroundColor: MaterialStateProperty.resolveWith((states) {
-                if (states.contains(MaterialState.selected)) {
+              todayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
                   return const Color(0xFF1E3A8A).withOpacity(0.8);
                 }
                 return Colors.white.withOpacity(0.1);
@@ -602,7 +600,7 @@ class _HeaderSection extends StatelessWidget {
                 color: const Color(0xFF60A5FA).withOpacity(0.5),
                 width: 1,
               ),
-              dayOverlayColor: MaterialStateProperty.all(
+              dayOverlayColor: WidgetStateProperty.all(
                 Colors.white.withOpacity(0.1),
               ),
               rangePickerBackgroundColor: const Color(
@@ -615,7 +613,7 @@ class _HeaderSection extends StatelessWidget {
               rangeSelectionBackgroundColor: const Color(
                 0xFF1E3A8A,
               ).withOpacity(0.3),
-              rangeSelectionOverlayColor: MaterialStateProperty.all(
+              rangeSelectionOverlayColor: WidgetStateProperty.all(
                 Colors.white.withOpacity(0.05),
               ),
               dividerColor: Colors.white.withOpacity(0.1),
@@ -1120,7 +1118,7 @@ class _AnimatedTopThreeCustomersContainerState
                     ),
                   ),
                 );
-              }).toList(),
+              }),
           ],
         ),
       ),
@@ -1338,7 +1336,7 @@ class _SummaryCardWithImage extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Image.asset('$imagePath', width: 42, height: 45, color: color),
+            Image.asset(imagePath, width: 42, height: 45, color: color),
             //  SizedBox(width: 8),
             // Icon(icon, color: color, size: 38),
             SizedBox(width: 4),
@@ -1386,7 +1384,7 @@ class _SummaryCardWithImage extends StatelessWidget {
 // import 'package:intl/intl.dart';
 
 class HorizontalCalendar extends StatefulWidget {
-  const HorizontalCalendar({Key? key}) : super(key: key);
+  const HorizontalCalendar({super.key});
 
   @override
   _HorizontalCalendarState createState() => _HorizontalCalendarState();
@@ -1796,11 +1794,11 @@ class _QuickChip extends StatelessWidget {
   final VoidCallback onTap;
   final bool selected;
   const _QuickChip({
-    Key? key,
+    super.key,
     required this.label,
     required this.onTap,
     this.selected = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1845,7 +1843,7 @@ class DeliveryDashboardCard extends StatefulWidget {
   final DateTime date;
 
   const DeliveryDashboardCard({
-    Key? key,
+    super.key,
     this.totalDeliveries = 20,
     this.completedDeliveries = 15,
     this.pendingDeliveries = 5,
@@ -1853,7 +1851,7 @@ class DeliveryDashboardCard extends StatefulWidget {
     this.completedBottles = 120,
     this.pendingBottles = 80,
     required this.date,
-  }) : super(key: key);
+  });
 
   @override
   State<DeliveryDashboardCard> createState() => _DeliveryDashboardCardState();
@@ -2357,6 +2355,8 @@ class SemiCircleProgressPainter extends CustomPainter {
 //   date: DateTime.now(),
 // )
 class DeliveryCard extends StatelessWidget {
+  const DeliveryCard({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -2637,10 +2637,10 @@ class _SyncfusionBarChartState extends State<SyncfusionBarChart> {
                 String displayValue;
                 if (chartData.category.contains('Returns')) {
                   displayValue =
-                      '${(chartData.amount * 1000).toStringAsFixed(0)}';
+                      (chartData.amount * 1000).toStringAsFixed(0);
                 } else {
                   displayValue =
-                      '${(chartData.amount * 1000).toStringAsFixed(0)}';
+                      (chartData.amount * 1000).toStringAsFixed(0);
                 }
                 return Container(
                   padding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),

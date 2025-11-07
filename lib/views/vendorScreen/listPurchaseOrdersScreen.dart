@@ -12,7 +12,7 @@ import 'package:saletrack/views/vendorScreen/purchaseOrderDetailScreen.dart';
 
 class PurchaseOrderListScreen extends StatefulWidget {
   static const routeName = '/orders-list';
-  const PurchaseOrderListScreen({Key? key}) : super(key: key);
+  const PurchaseOrderListScreen({super.key});
 
   @override
   State<PurchaseOrderListScreen> createState() => _PurchaseOrderListScreenState();

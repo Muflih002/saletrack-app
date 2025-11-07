@@ -9,7 +9,7 @@ import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class PurchaseReturnDetailScreen extends StatelessWidget {
   final PurchaseReturnModel returnItem;
-  const PurchaseReturnDetailScreen({Key? key, required this.returnItem}) : super(key: key);
+  const PurchaseReturnDetailScreen({super.key, required this.returnItem});
 
   @override
   Widget build(BuildContext context) {
@@ -359,7 +359,7 @@ class PurchaseReturnDetailScreen extends StatelessWidget {
                           product: product,
                           themeProvider: themeProvider,
                         );
-                      }).toList(),
+                      }),
 
                       const SizedBox(height: 16),
 

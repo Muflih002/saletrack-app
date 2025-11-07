@@ -13,7 +13,7 @@ class EditVendorScreen extends StatelessWidget {
   static const routeName = '/edit-vendor';
   final Vendor vendor;
 
-  const EditVendorScreen({Key? key, required this.vendor}) : super(key: key);
+  const EditVendorScreen({super.key, required this.vendor});
 
   @override
   Widget build(BuildContext context) {

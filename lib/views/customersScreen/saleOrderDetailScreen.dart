@@ -15,7 +15,7 @@ import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class SaleOrderDetailScreen extends StatelessWidget {
   final OrderModel order;
-  const SaleOrderDetailScreen({Key? key, required this.order}) : super(key: key);
+  const SaleOrderDetailScreen({super.key, required this.order});
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +260,7 @@ class SaleOrderDetailScreen extends StatelessWidget {
                           product: product,
                           themeProvider: themeProvider,
                         );
-                      }).toList(),
+                      }),
 
                       const SizedBox(height: 12),
 

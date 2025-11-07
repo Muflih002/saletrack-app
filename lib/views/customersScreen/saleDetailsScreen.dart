@@ -15,8 +15,7 @@ import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class SaleDetailScreen extends StatefulWidget {
   final SaleModel sale;
-  const SaleDetailScreen({Key? key, required this.sale})
-    : super(key: key);
+  const SaleDetailScreen({super.key, required this.sale});
 
   @override
   State<SaleDetailScreen> createState() => _SaleDetailScreenState();
@@ -143,7 +142,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                             total: total,
                             theme: theme,
                           );
-                        }).toList(),
+                        }),
 
                         const Divider(height: 32),
 

@@ -12,7 +12,7 @@ import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class SaleReturnListScreen extends StatefulWidget {
   static const routeName = '/purchase-returns-list';
-  const SaleReturnListScreen({Key? key}) : super(key: key);
+  const SaleReturnListScreen({super.key});
 
   @override
   State<SaleReturnListScreen> createState() => _SaleReturnListScreenState();
@@ -886,7 +886,7 @@ class _AmountChip extends StatelessWidget {
             ),
           ),
           Text(
-            '${amount.toStringAsFixed(0)}',
+            amount.toStringAsFixed(0),
             style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.bold,

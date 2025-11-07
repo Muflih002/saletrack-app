@@ -12,7 +12,7 @@ import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class CustomerDetailScreen extends StatelessWidget {
   final Customer customer;
-  const CustomerDetailScreen({Key? key, required this.customer}) : super(key: key);
+  const CustomerDetailScreen({super.key, required this.customer});
 
   @override
   Widget build(BuildContext context) {

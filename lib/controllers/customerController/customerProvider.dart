@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:saletrack/models/customersModels/customerModel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class CustomerProvider extends ChangeNotifier {
   // Controllers
@@ -116,6 +117,11 @@ class CustomerProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
+
+      final prefs = await SharedPreferences.getInstance();
+      final userPhone = prefs.getString('userPhone') ?? '1234567890';
+      final userName = prefs.getString('userName') ?? 'Admin';
+      final userId = prefs.getString('userId') ?? 'admin123';
       final customer = Customer(
         name: nameCtrl.text.trim(),
         phone: phoneCtrl.text.trim(),
@@ -126,6 +132,10 @@ class CustomerProvider extends ChangeNotifier {
         state: stateCtrl.text.trim(),
         pinCode: pinCodeCtrl.text.trim(),
         gstNo: gstCtrl.text.trim().isEmpty ? null : gstCtrl.text.trim(),
+        createdAt: Timestamp.now(),
+        addedById: userId, // Replace with actual user ID
+        addedByName: userName, // Replace with actual user name
+        addedByPhone: userPhone, // Replace with actual user phone
       );
       await _customersRef.add(customer.toJson());
       _clearForm();

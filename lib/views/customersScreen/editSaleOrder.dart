@@ -11,7 +11,7 @@ import 'package:saletrack/views/productScreen/productScreen.dart';
 
 class EditSaleOrderScreen extends StatefulWidget {
   final OrderModel order;
-  const EditSaleOrderScreen({Key? key, required this.order}) : super(key: key);
+  const EditSaleOrderScreen({super.key, required this.order});
 
   @override
   State<EditSaleOrderScreen> createState() => _EditSaleOrderScreenState();

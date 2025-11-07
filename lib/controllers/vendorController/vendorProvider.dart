@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:saletrack/models/purchaseModels/vendorModel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class VendorProvider extends ChangeNotifier {
   // Controllers
@@ -83,19 +84,43 @@ class VendorProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _loadVendors() async {
-    _isLoading = true;
-    notifyListeners();
-    try {
-      final snapshot = await _vendorsRef.get();
-      _filteredVendors = snapshot.docs.map((doc) => Vendor.fromFirestore(doc)).toList();
-    } catch (e) {
-      debugPrint('Error loading vendors: $e');
-    } finally {
+ Future<void> _loadVendors() async {
+  _isLoading = true;
+  notifyListeners();
+
+  try {
+    // Get current user info from SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId');
+    final companyId = prefs.getString('companyId');
+
+    if (userId == null || companyId == null) {
+      debugPrint('User ID or Company ID not found in SharedPreferences');
+      _filteredVendors = [];
       _isLoading = false;
       notifyListeners();
+      return;
     }
+
+    // Query Firestore with both filters
+    final snapshot = await _vendorsRef
+        // .where('addedById', isEqualTo: userId)
+        .where('addedByCompanyId', isEqualTo: companyId)
+        .get();
+
+    _filteredVendors = snapshot.docs
+        .map((doc) => Vendor.fromFirestore(doc))
+        .toList();
+
+    debugPrint('Loaded ${_filteredVendors.length} vendors for user: $userId, company: $companyId');
+  } catch (e) {
+    debugPrint('Error loading vendors: $e');
+    _filteredVendors = [];
+  } finally {
+    _isLoading = false;
+    notifyListeners();
   }
+}
 
   Future<void> refresh() => _loadVendors();
 
@@ -116,6 +141,15 @@ class VendorProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
+       final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId');
+    final userPhone = prefs.getString('userPhone');
+    final userName = prefs.getString('userName');
+    final companyId = prefs.getString('companyId');
+    final companyName = prefs.getString('companyName');
+
+
+
       final vendor = Vendor(
         name: nameCtrl.text.trim(),
         phone: phoneCtrl.text.trim(),
@@ -126,6 +160,16 @@ class VendorProvider extends ChangeNotifier {
         state: stateCtrl.text.trim(),
         pinCode: pinCodeCtrl.text.trim(),
         gstNo: gstCtrl.text.trim().isEmpty ? null : gstCtrl.text.trim(),
+        addedById: userId??'UserId', // Replace with actual user ID
+        addedByCompanyId: companyId??'company123', // Replace with actual company ID
+        addedByCompanyName:companyName?? 'My Company', // Replace with actual company name
+        addedByName: userName??'Admin', // Replace with actual user name
+        addedByPhone:userPhone?? '+966123456789',
+        editedAt: Timestamp.now(),
+        editedById: userId??'userId', // Replace with actual user phone
+        editedByName: userName??'Admin', // Replace with actual user name
+        editedByPhone: userPhone?? '+966123456789',
+        createdAt: Timestamp.now()
       );
       await _vendorsRef.add(vendor.toJson());
       _clearForm();
@@ -169,6 +213,15 @@ class VendorProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
+
+ final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId');
+    final userPhone = prefs.getString('userPhone');
+    final userName = prefs.getString('userName');
+    final companyId = prefs.getString('companyId');
+    final companyName = prefs.getString('companyName');
+
+      
       final updateData = {
         'name': nameCtrl.text.trim(),
         'phone': phoneCtrl.text.trim(),
@@ -179,6 +232,11 @@ class VendorProvider extends ChangeNotifier {
         'state': stateCtrl.text.trim(),
         'pinCode': pinCodeCtrl.text.trim(),
         'gstNo': gstCtrl.text.trim().isEmpty ? null : gstCtrl.text.trim(),
+        'editedAt':Timestamp.now(),
+        'editedById': userId,
+        'editedByName': userName,
+        'editedByPhone': userPhone,
+
       };
       print('🔵 Update data: $updateData');
       

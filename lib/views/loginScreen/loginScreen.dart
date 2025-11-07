@@ -1,3 +1,5 @@
+// login_screen.dart (replace old file)
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +23,10 @@ class _LoginScreenState extends State<LoginScreen>
   bool _obscurePassword = true;
   bool _showLoginText = false;
 
+  // New: User Type
+  String _userType = 'Owner'; // Owner or Staff
+  String? _selectedCompanyId; // for Staff
+
   late AnimationController _controller;
   late Animation<Offset> _truckLeftAnimation;
   late Animation<Offset> _truckRightAnimation;
@@ -30,36 +36,24 @@ class _LoginScreenState extends State<LoginScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 5), // Reduced for smoother, faster motion
+      duration: const Duration(seconds: 5),
     );
 
     _truckLeftAnimation = Tween<Offset>(
       begin: Offset.zero,
       end: const Offset(-2.15, 0.0),
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOutCubic,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic));
 
     _truckRightAnimation = Tween<Offset>(
       begin: Offset.zero,
       end: const Offset(2.15, 0.0),
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOutCubic,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic));
 
     _controller.forward();
 
     _controller.addListener(() {
       if (_controller.value >= 0.7 && !_showLoginText) {
         setState(() => _showLoginText = true);
-      }
-    });
-
-    _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        print('Animation completed at ${DateTime.now()}');
       }
     });
   }
@@ -73,44 +67,39 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   void _handleLogin() async {
-  if (_formKey.currentState!.validate()) {
+    if (!_formKey.currentState!.validate()) return;
+
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    
-    // Use attemptLogin instead of login - it handles error messages internally
     final success = await authProvider.attemptLogin(
-      _emailController.text.trim(),
-      _passwordController.text.trim(),
-      authProvider.rememberMe, // or use a local checkbox state
-      context,
+      email: _emailController.text.trim(),
+      password: _passwordController.text.trim(),
+      userType: _userType,
+      companyId: _selectedCompanyId,
+      context: context,
     );
 
     if (!mounted) return;
 
     if (success) {
-      // Show success message (optional)
       authProvider.showSuccessSnackBar(context, 'Login successful!');
-      
-      // Navigate to home screen
       Navigator.of(context).pushAndRemoveUntil(
-        CupertinoPageRoute(builder: (_) => NavBarScreen()),
+        CupertinoPageRoute(builder: (_) =>  NavBarScreen()),
         (route) => false,
       );
     }
-    // Error messages are already shown by attemptLogin via _showErrorSnackBar
   }
-}
 
   @override
-  Widget build(BuildContext context) {final themeProvider=Provider.of<ThemeProvider>(context);  
+  Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
           Container(
-            decoration:  BoxDecoration(
-              gradient: themeProvider.themeGradientBGColor
-            ),
+            decoration: BoxDecoration(gradient: themeProvider.themeGradientBGColor),
           ),
           Positioned.fill(
             child: Container(
@@ -118,7 +107,11 @@ class _LoginScreenState extends State<LoginScreen>
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Colors.white.withOpacity(0.05), Colors.transparent, Colors.black.withOpacity(0.1)],
+                  colors: [
+                    Colors.white.withOpacity(0.05),
+                    Colors.transparent,
+                    Colors.black.withOpacity(0.1)
+                  ],
                 ),
               ),
             ),
@@ -132,13 +125,16 @@ class _LoginScreenState extends State<LoginScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      LiquidGlassEffect(reflectionIntensity: 0.15,blurStrength: 0,
+                      // Logo Animation
+                      LiquidGlassEffect(
+                        reflectionIntensity: 0.15,
+                        blurStrength: 0,
                         margin: EdgeInsets.zero,
                         padding: const EdgeInsets.all(16),
                         borderRadius: 30,
                         child: Center(
                           child: SizedBox(
-                            height: 70, // Optimized height
+                            height: 70,
                             child: AnimatedBuilder(
                               animation: _controller,
                               builder: (context, child) {
@@ -164,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen>
                                       ),
                                     ),
                                     if (_showLoginText)
-                                       Text(
+                                      Text(
                                         'SaleTrack',
                                         style: TextStyle(
                                           fontFamily: 'SF Pro',
@@ -200,113 +196,68 @@ class _LoginScreenState extends State<LoginScreen>
                         ),
                       ),
                       const SizedBox(height: 48),
-                      LiquidGlassEffect(reflectionIntensity: 0.15,blurStrength: 0,
+
+                      // Main Form Card
+                      LiquidGlassEffect(
+                        reflectionIntensity: 0.15,
+                        blurStrength: 0,
                         margin: EdgeInsets.zero,
                         padding: const EdgeInsets.all(24),
                         borderRadius: 24,
                         child: Column(
                           children: [
-                            GlassContainer(margin: EdgeInsets.zero,
-                            padding: EdgeInsets.symmetric(vertical: 4,horizontal: 0),
-                              borderRadius: 16,
-                              child: TextFormField(cursorColor: themeProvider.themeTextColor  ,
+                            // User Type Toggle
+                            _buildUserTypeToggle(themeProvider),
+
+                            const SizedBox(height: 20),
+
+                            // Email
+                            _buildTextField(
                               controller: _emailController,
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.next,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              style:  TextStyle(
-                                fontFamily: 'SF Pro',
-                                color: themeProvider.themeTextColor,
-                                fontSize: 16,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: 'Email',
-                                hintStyle: TextStyle(color: themeProvider.themeTextColor.withOpacity(0.7), fontFamily: 'SF Pro'),
-                                prefixIcon: Icon(Icons.email_outlined, color: themeProvider.themeTextColor.withOpacity(0.7)),
-                              
-                                border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0)),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0)),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0), width: 2),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(color: Colors.red.withOpacity(0.0)),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(color: Colors.red.withOpacity(0.0), width: 2),
-                                ),
-                              ),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) return 'Please enter email';
-                                final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$');
-                                if (!emailRegex.hasMatch(value)) return 'Please enter a valid email';
+                              hint: 'Email',
+                              icon: Icons.email_outlined,
+                              keyboard: TextInputType.emailAddress,
+                              validator: (v) {
+                                if (v == null || v.isEmpty) return 'Enter email';
+                                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$').hasMatch(v))
+                                  return 'Invalid email';
                                 return null;
                               },
-                              ),
                             ),
+
                             const SizedBox(height: 20),
-                            GlassContainer(margin: EdgeInsets.zero,
-                            padding: EdgeInsets.symmetric(vertical: 4,horizontal: 0),
-                              borderRadius: 16,
-                              child: TextFormField(cursorColor: themeProvider.themeTextColor,
-                                controller: _passwordController,
-                                obscureText: _obscurePassword,
-                                style:  TextStyle(
-                                  fontFamily: 'SF Pro',
-                                  color: themeProvider.themeTextColor,
-                                  fontSize: 16,
+
+                            // Company Dropdown (only for Staff)
+                            if (_userType == 'Staff') ...[
+                              _buildCompanyDropdown(),
+                              const SizedBox(height: 20),
+                            ],
+
+                            // Password
+                            _buildTextField(
+                              controller: _passwordController,
+                              hint: 'Password',
+                              icon: Icons.lock_outline,
+                              obscure: _obscurePassword,
+                              suffix: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                  color: themeProvider.themeTextColor.withOpacity(0.7),
                                 ),
-                                decoration: InputDecoration(
-                                  labelText: 'Password',
-                                  labelStyle: TextStyle(color: themeProvider.themeTextColor.withOpacity(0.7), fontFamily: 'SF Pro'),
-                                  prefixIcon: Icon(Icons.lock_outline, color: themeProvider.themeTextColor.withOpacity(0.7)),
-                                  suffixIcon: IconButton(
-                                    icon: Icon(
-                                      _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                      color: themeProvider.themeTextColor.withOpacity(0.7),
-                                    ),
-                                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                                  ),
-                                  // filled: true,
-                                  // fillColor: Colors.white.withOpacity(0.1),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0)),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0)),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: themeProvider.themeTextColor.withOpacity(0.0), width: 2),
-                                  ),
-                                  errorBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: Colors.red.withOpacity(0.0)),
-                                  ),
-                                  focusedErrorBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: Colors.red.withOpacity(0.0), width: 2),
-                                  ),
-                                ),
-                                validator: (value) => value?.isEmpty ?? true ? 'Please enter password' : null,
+                                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                               ),
+                              validator: (v) => v?.isEmpty ?? true ? 'Enter password' : null,
                             ),
+
                             const SizedBox(height: 32),
+
+                            // Login Button
                             Consumer<AuthProvider>(
-                              builder: (context, authProvider, _) => GlassContainer(margin: EdgeInsets.zero,
-                              padding: EdgeInsets.zero,
+                              builder: (context, authProvider, _) => GlassContainer(
+                                margin: EdgeInsets.zero,
+                                padding: EdgeInsets.zero,
                                 borderRadius: 16,
                                 child: SizedBox(
                                   width: double.infinity,
@@ -314,12 +265,11 @@ class _LoginScreenState extends State<LoginScreen>
                                   child: ElevatedButton(
                                     onPressed: authProvider.isLoading ? null : _handleLogin,
                                     style: ElevatedButton.styleFrom(
-                                     backgroundColor: Colors.transparent,
+                                      backgroundColor: Colors.transparent,
                                       foregroundColor: themeProvider.themeTextColor,
                                       elevation: 0,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
-                                       
                                       ),
                                     ),
                                     child: authProvider.isLoading
@@ -328,10 +278,11 @@ class _LoginScreenState extends State<LoginScreen>
                                             width: 24,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
-                                              valueColor: AlwaysStoppedAnimation<Color>(themeProvider.themeTextColor),
+                                              valueColor: AlwaysStoppedAnimation<Color>(
+                                                  themeProvider.themeTextColor),
                                             ),
                                           )
-                                        :  Text(
+                                        : Text(
                                             'Login',
                                             style: TextStyle(
                                               fontFamily: 'SF Pro',
@@ -347,43 +298,6 @@ class _LoginScreenState extends State<LoginScreen>
                           ],
                         ),
                       ),
-                      // const SizedBox(height: 24),
-                      // LiquidGlassEffect(
-                      //   margin: EdgeInsets.zero,
-                      //   padding: const EdgeInsets.all(16),
-                      //   borderRadius: 16,
-                      //   surfaceOpacity: 0.08,
-                      //   child: Column(
-                      //     children: const [
-                      //       Text(
-                      //         'Demo Credentials',
-                      //         style: TextStyle(
-                      //           fontFamily: 'SF Pro',
-                      //           fontSize: 14,
-                      //           fontWeight: FontWeight.w600,
-                      //           color: Color(0xE6FFFFFF),
-                      //         ),
-                      //       ),
-                      //       SizedBox(height: 8),
-                      //       Text(
-                      //         'Phone: +966500000000',
-                      //         style: TextStyle(
-                      //           fontFamily: 'SF Pro',
-                      //           fontSize: 13,
-                      //           color: Color(0xB3FFFFFF),
-                      //         ),
-                      //       ),
-                      //       Text(
-                      //         'Password: password123',
-                      //         style: TextStyle(
-                      //           fontFamily: 'SF Pro',
-                      //           fontSize: 13,
-                      //           color: Color(0xB3FFFFFF),
-                      //         ),
-                      //       ),
-                      //     ],
-                      //   ),
-                      // ),
                     ],
                   ),
                 ),
@@ -393,5 +307,139 @@ class _LoginScreenState extends State<LoginScreen>
         ],
       ),
     );
+  }
+
+  Widget _buildUserTypeToggle(ThemeProvider theme) {
+    return GlassContainer(
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      borderRadius: 16,
+      child: Row(
+        children: [
+          _toggleButton('Owner', _userType == 'Owner', () {
+            setState(() {
+              _userType = 'Owner';
+              _selectedCompanyId = null;
+            });
+          }, theme),
+          _toggleButton('Staff', _userType == 'Staff', () {
+            setState(() => _userType = 'Staff');
+          }, theme),
+        ],
+      ),
+    );
+  }
+
+  Widget _toggleButton(String text, bool selected, VoidCallback onTap, ThemeProvider theme) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: selected ? theme.themeTextColor.withOpacity(0.15) : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'SF Pro',
+              fontSize: 15,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: theme.themeTextColor,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    TextInputType? keyboard,
+    bool obscure = false,
+    Widget? suffix,
+    String? Function(String?)? validator,
+  }) {
+    final theme = Provider.of<ThemeProvider>(context);
+    return GlassContainer(
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      borderRadius: 16,
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboard,
+        obscureText: obscure,
+        style: TextStyle(fontFamily: 'SF Pro', color: theme.themeTextColor, fontSize: 16),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: TextStyle(color: theme.themeTextColor.withOpacity(0.7), fontFamily: 'SF Pro'),
+          prefixIcon: Icon(icon, color: theme.themeTextColor.withOpacity(0.7)),
+          suffixIcon: suffix,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: Colors.transparent),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: Colors.transparent),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: theme.themeTextColor.withOpacity(0.3), width: 2),
+          ),
+        ),
+        validator: validator,
+      ),
+    );
+  }
+
+  Widget _buildCompanyDropdown() {
+    return FutureBuilder<List<Map<String, String>>>(
+      future: _fetchCompanies(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return Text('No companies found', style: TextStyle(color: Colors.grey[400]));
+        }
+
+        final companies = snapshot.data!;
+        return GlassContainer(
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          borderRadius: 16,
+          child: DropdownButtonFormField<String>(
+            value: _selectedCompanyId,
+            hint: Text('Select Company', style: TextStyle(color: Colors.grey[400])),
+            items: companies
+                .map((c) => DropdownMenuItem(
+                      value: c['id'],
+                      child: Text(c['name']!, style: const TextStyle(fontFamily: 'SF Pro')),
+                    ))
+                .toList(),
+            onChanged: (v) => setState(() => _selectedCompanyId = v),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.business, color: Colors.grey),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+            ),
+            validator: (_) => _userType == 'Staff' && _selectedCompanyId == null ? 'Select company' : null,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<List<Map<String, String>>> _fetchCompanies() async {
+    final snap = await FirebaseFirestore.instance.collection('USERS').get();
+    return snap.docs
+        .where((d) => (d.data()['companyName'] as String?)?.isNotEmpty == true)
+        .map((d) => {'id': d.id, 'name': d['companyName'] as String})
+        .toList();
   }
 }

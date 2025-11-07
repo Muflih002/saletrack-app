@@ -10,7 +10,7 @@ import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
 
 class PurchaseReturnScreen extends StatefulWidget {
   final PurchaseModel purchase;
-  const PurchaseReturnScreen({Key? key, required this.purchase}) : super(key: key);
+  const PurchaseReturnScreen({super.key, required this.purchase});
 
   @override
   State<PurchaseReturnScreen> createState() => _PurchaseReturnScreenState();
@@ -267,7 +267,7 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
                             returnCtrl.updateReturnQuantity(index, qty);
                           },
                         );
-                      }).toList(),
+                      }),
 
                       const SizedBox(height: 16),
 

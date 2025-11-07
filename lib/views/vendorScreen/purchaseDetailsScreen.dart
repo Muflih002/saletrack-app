@@ -15,8 +15,7 @@ import 'package:saletrack/views/vendorScreen/purchaseReturnScreen.dart';
 
 class PurchaseDetailScreen extends StatefulWidget {
   final PurchaseModel purchase;
-  const PurchaseDetailScreen({Key? key, required this.purchase})
-    : super(key: key);
+  const PurchaseDetailScreen({super.key, required this.purchase});
 
   @override
   State<PurchaseDetailScreen> createState() => _PurchaseDetailScreenState();
@@ -143,7 +142,7 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                             total: total,
                             theme: theme,
                           );
-                        }).toList(),
+                        }),
 
                         const Divider(height: 32),
 

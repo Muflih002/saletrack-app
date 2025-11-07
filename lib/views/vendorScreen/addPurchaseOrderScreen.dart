@@ -593,7 +593,7 @@ class AddPurchaseOrderScreen extends StatelessWidget {
 
 class VendorSearchScreen extends StatefulWidget {
   final List<Vendor> vendors;
-  const VendorSearchScreen({Key? key, required this.vendors}) : super(key: key);
+  const VendorSearchScreen({super.key, required this.vendors});
 
   @override
   State<VendorSearchScreen> createState() => _VendorSearchScreenState();
@@ -884,8 +884,7 @@ class _VendorSearchScreenState extends State<VendorSearchScreen> {
 
 class ProductSearchScreen extends StatefulWidget {
   final List<Product> products;
-  const ProductSearchScreen({Key? key, required this.products})
-    : super(key: key);
+  const ProductSearchScreen({super.key, required this.products});
 
   @override
   State<ProductSearchScreen> createState() => _ProductSearchScreenState();

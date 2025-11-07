@@ -10,7 +10,7 @@ import 'package:saletrack/views/vendorScreen/editVendorDetailScreen.dart';
 
 class VendorDetailScreen extends StatelessWidget {
   final Vendor vendor;
-  const VendorDetailScreen({Key? key, required this.vendor}) : super(key: key);
+  const VendorDetailScreen({super.key, required this.vendor});
 
   @override
   Widget build(BuildContext context) {

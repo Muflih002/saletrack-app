@@ -1,7 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:liquid_glass_ui_design/liquid_glass_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:saletrack/controllers/authProvider/authProvider.dart';
 import 'package:saletrack/controllers/customerController/customerProvider.dart';
@@ -21,7 +20,6 @@ import 'package:saletrack/controllers/vendorController/vendorProvider.dart';
 import 'package:saletrack/views/categoryScreen.dart/addCategoryScreen.dart';
 import 'package:saletrack/views/loginScreen/loginScreen.dart';
 import 'package:saletrack/views/navBarScreen/navBarScreen.dart';
-import 'package:animated_text_kit/animated_text_kit.dart';
 import 'dart:async';
 
 import 'package:saletrack/views/productScreen/productScreen.dart';
@@ -46,7 +44,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => LanguageProvider()),
         ChangeNotifierProvider(create: (_) => VendorProvider()),
-        ChangeNotifierProvider(create: (_) => CategoryProvider()),
+        ChangeNotifierProvider(create: (_) => CategoryProvider()..loadUserData()),
         ChangeNotifierProvider(create: (_) => AddPurchaseOrderProvider()),
         ChangeNotifierProvider(create: (_) => EditPurchaseOrderProvider()),
         ChangeNotifierProvider(create: (_) => PurchaseProvider()),

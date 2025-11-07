@@ -2,26 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:uuid/uuid.dart'; // Add this dependency for better ID generation
+// Add this dependency for better ID generation
 
 // Enhanced Category model with better validation and serialization
 class Category {
   final String id;
   final String name;
   final DateTime? createdAt;
-  final DateTime? updatedAt;
+  final DateTime? editedAt;
   final String addedById;
   final String addedByName;
   final String addedByPhone;
+  final String addedByCompanyId;
+  final String addedByCompanyName;
 
   const Category({
     required this.id,
     required this.name,
     this.createdAt,
-    this.updatedAt,
+    this.editedAt,
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
+    required this.addedByCompanyId,
+    required this.addedByCompanyName,
     
   });
 
@@ -35,10 +39,12 @@ class Category {
       id: data['categoryId'] as String? ?? doc.id,
       name: (data['name'] as String? ?? '').trim(),
       createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
-      updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
+      editedAt: (data['editedAt'] as Timestamp?)?.toDate(),
       addedById: (data['addedById']as String),
       addedByName: (data['addedByName']as String),
       addedByPhone: (data['addedByPhone']as String),
+      addedByCompanyId: (data['addedByCompanyId']as String? ?? ''),
+      addedByCompanyName: (data['addedByCompanyName']as String? ?? ''),
 
     );
   }
@@ -49,14 +55,16 @@ class Category {
       'name': name.trim(),
       'addedById':addedById,
       'addedByName':addedByName,
-      'addedByPhone':addedByPhone
+      'addedByPhone':addedByPhone,
+      'addedByCompanyId':addedByCompanyId,
+      'addedByCompanyName':addedByCompanyName,
     };
 
     if (isUpdate) {
-      data['updatedAt'] = FieldValue.serverTimestamp();
+      data['editedAt'] = FieldValue.serverTimestamp();
     } else {
       data['createdAt'] = FieldValue.serverTimestamp();
-      data['updatedAt'] = FieldValue.serverTimestamp();
+      data['editedAt'] = FieldValue.serverTimestamp();
     }
 
     return data;
@@ -75,10 +83,12 @@ class Category {
       id: id ?? this.id,
       name: name ?? this.name,
       createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
+      editedAt: updatedAt ?? this.editedAt,
       addedById: addedById?? this.addedById,
       addedByName: addedByName?? this.addedByName,
       addedByPhone: addedByPhone?? this.addedByPhone,
+      addedByCompanyId: addedByCompanyId?? this.addedByCompanyId,
+      addedByCompanyName: addedByCompanyName?? this.addedByCompanyName,
 
 
     );
@@ -111,6 +121,8 @@ class CategoryProvider with ChangeNotifier {
   String? userId;
   String? userName;
   String? userPhone;
+  String? companyId;
+  String? companyName;
   
   List<Category> _categories = [];
   bool _isLoading = false;
@@ -135,7 +147,9 @@ class CategoryProvider with ChangeNotifier {
       userId = prefs.getString('userId');
       userName = prefs.getString('userName');
       userPhone = prefs.getString('userPhone');
-      
+      companyId= prefs.getString('companyId');
+      companyName= prefs.getString('companyName');
+      print("CategoryProvider - Loaded companyId: $companyId"); // Debug
       print('CategoryProvider - Loaded userId: $userId'); // Debug
       
       if (userId != null) {
@@ -157,7 +171,7 @@ class CategoryProvider with ChangeNotifier {
     }
     
     return _categoriesRef
-        .where('addedById', isEqualTo: userId)
+        .where('addedByCompanyId', isEqualTo: companyId)
         .orderBy('createdAt', descending: true)
         .limit(100)
         .snapshots();
@@ -212,10 +226,10 @@ class CategoryProvider with ChangeNotifier {
       _setLoading(true);
       _clearError();
       
-      print('CategoryProvider - Fetching categories for userId: $userId'); // Debug
+      print('CategoryProvider - Fetching categories for companyId: $companyId'); // Debug
  
       final snapshot = await _categoriesRef
-          .where('addedById', isEqualTo: userId)
+          .where('addedByCompanyId', isEqualTo: companyId)
           .orderBy('createdAt', descending: true)
           .limit(100)
           .get();
@@ -275,6 +289,8 @@ class CategoryProvider with ChangeNotifier {
         addedById: userId!,
         addedByName: userName ?? 'Unknown',
         addedByPhone: userPhone ?? '',
+        addedByCompanyId: companyId ?? '',
+        addedByCompanyName: companyName ?? '',
       );
       
       print('CategoryProvider - Adding category: ${category.name}'); // Debug
@@ -312,7 +328,7 @@ class CategoryProvider with ChangeNotifier {
       
       final updateData = {
         'name': trimmedName,
-        'updatedAt': FieldValue.serverTimestamp(),
+        'editedAt': FieldValue.serverTimestamp(),
       };
       
       await _categoriesRef.doc(categoryId).update(updateData);

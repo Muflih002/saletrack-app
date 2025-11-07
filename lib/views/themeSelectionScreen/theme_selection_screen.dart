@@ -13,6 +13,8 @@ class ThemeSelectionScreen extends StatelessWidget {
     ThemeColors.whiteGradient,
   ];
 
+ ThemeSelectionScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
